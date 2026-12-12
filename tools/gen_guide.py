@@ -40,6 +40,20 @@ def slug_id(i: int) -> str:
     return f"g{i}"
 
 
+def josa(word, with_batchim: str, without_batchim: str) -> str:
+    """받침 유무에 맞는 조사를 고른다(예: josa("거제", "을", "를") → "를").
+
+    한글 음절은 종성 유무로, 숫자·영문 등은 받침 없는 쪽(를·는·가)으로 붙인다.
+    """
+    s = str(word or "").strip()
+    if not s:
+        return without_batchim
+    o = ord(s[-1])
+    if 0xAC00 <= o <= 0xD7A3:
+        return with_batchim if (o - 0xAC00) % 28 else without_batchim
+    return without_batchim
+
+
 # ────────────────────────────────────────────────────────── 동·읍·면 추출
 # 주소(도로명)·지번에서 동·읍·면을 뽑아 /guide/dong/{slug}/ 페이지를 만든다.
 _RO_CHO = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj",
@@ -994,7 +1008,7 @@ def build_places_page(site: Site, tabs: list, key: str):
             desc = (f"{site.label} 대형마트 휴무일·동네 마트·편의점·생활용품점 {fmt(len(items))}곳의 이름·주소·전화·영업시간을 정리했습니다. "
                     f"편의점 {fmt(len([p for p in items if p.get('g')=='mart_cvs']))}곳, 대형마트 {fmt(len([p for p in items if p.get('g')=='mart_big']))}곳을 포함합니다.")
             h1 = f"{site.label} 마트·편의점 전체 목록 ({fmt(len(items))}곳)"
-            lead = f"{site.label} 안 대형마트·동네마트·편의점·생활용품점 {fmt(len(items))}곳입니다. 영업시간과 전화번호를 함께 적었습니다."
+            lead = f"{site.label} 내 대형마트·동네마트·편의점·생활용품점 {fmt(len(items))}곳입니다. 영업시간과 전화번호를 함께 적었습니다."
         else:
             desc = (f"{site.label} 헬스장·PT·요가·필라테스·골프·태권도·공공체육시설 {fmt(len(items))}곳의 이름·주소·전화·운영시간을 정리했습니다.")
             h1 = f"{site.label} 운동·체육 시설 전체 목록 ({fmt(len(items))}곳)"
@@ -1052,7 +1066,7 @@ def build_trip_page(site: Site, tabs: list):
     desc = (f"{site.label} 아이랑 갈 만한 곳 {fmt(len(items))}곳 — 기준점에서 차로 3시간 안. "
             f"1시간 이내 {fmt(len([k for k in items if k.get('band')=='1h']))}곳, 1~2시간 {fmt(len([k for k in items if k.get('band')=='2h']))}곳, 2~3시간 {fmt(len([k for k in items if k.get('band')=='3h']))}곳을 권역별로 정리했습니다.")
     h1 = f"{site.label}에서 차로 3시간 안 아이 나들이 {fmt(len(items))}곳"
-    lead = f"{site.label}을 기준으로 차로 1시간·2시간·3시간 안에 닿는 아이 나들이 장소 {fmt(len(items))}곳입니다. 요금과 운영시간, 실내·야외 여부를 함께 적었습니다."
+    lead = f"{site.label}{josa(site.label, '을', '를')} 기준으로 차로 1시간·2시간·3시간 안에 닿는 아이 나들이 장소 {fmt(len(items))}곳입니다. 요금과 운영시간, 실내·야외 여부를 함께 적었습니다."
     body = []
     for band, blabel in BAND_LABEL.items():
         arr = [k for k in items if k.get("band") == band]
@@ -1350,7 +1364,7 @@ def build_dong_index(site: Site):
     desc = (f"{site.label} {n}개 동·읍·면의 병원·약국·마트·편의점·놀이터·키즈카페·아이 나들이와 주변 버스 정류장을 "
             f"동네별로 나눠 정리했습니다. 사는 동네 이름을 누르면 이름·주소·전화·영업시간을 한 번에 볼 수 있습니다.")
     h1 = f"{site.label} 동·읍·면별 생활정보 ({fmt(n)}개 동네)"
-    lead = (f"{site.label}을 동·읍·면 단위로 나눠, 그 동네에 있는 병의원·약국·마트·편의점·운동시설·놀이터·키즈카페와 "
+    lead = (f"{site.label}{josa(site.label, '을', '를')} 동·읍·면 단위로 나눠, 그 동네에 있는 병의원·약국·마트·편의점·운동시설·놀이터·키즈카페와 "
             f"아이 나들이를 모았습니다. 수록 장소 {fmt(tot)}곳.")
     body = ['<h2>동·읍·면 목록</h2>',
             '<p class="note">수록이 많은 동네부터 적었습니다. 동네 이름을 누르면 그 동네 전체 목록으로 갑니다.</p>']
@@ -1602,8 +1616,11 @@ def _table_cells(headers, rows):
     return "\n".join(out)
 
 
-def _routes_sections(bus):
-    """사이트마다 다른 bus 자료 구조를 공통 섹션 목록으로 바꾼다."""
+def _routes_sections(bus, stop_counts=None):
+    """사이트마다 다른 bus 자료 구조를 공통 섹션 목록으로 바꾼다.
+
+    stop_counts: {노선번호: 정류장 수} — routes.json이 있으면 넘겨서 시각 대신 쓴다.
+    """
     secs = []  # (제목, 설명, html)
     if not isinstance(bus, dict):
         return secs
@@ -1747,25 +1764,45 @@ def _routes_sections(bus):
                 ["노선", "구분", "기점", "종점", "첫차", "막차"],
                 [[r.get("no"), r.get("tp"), r.get("start"), r.get("end"), r.get("first"), r.get("last")] for r in arr])))
     # E-2) 충주) routes 가 목록 [{no, tp, dirs[], first, last}] — 노선별 운행 방면·운행 시각
+    #      첫차·막차 값이 하나도 없으면 시각 열을 만들지 않는다(빈 칸 수백 줄 방지).
+    #      대신 routes.json(정류장 자료)이 있으면 노선별 정류장 수를 보여 준다.
     if isinstance(routes, list):
         lst = [x for x in routes if isinstance(x, dict)]
         if lst:
+            has_time = any((r.get("first") or r.get("last")) for r in lst)
+            use_stops = (not has_time) and bool(stop_counts)
             rows = []
             for r in lst:
                 dirs = r.get("dirs")
+                if isinstance(dirs, list):
+                    dirs = list(dict.fromkeys(str(d) for d in dirs if str(d).strip()))  # 같은 방면 중복 제거
                 dir_txt = " / ".join(str(d) for d in dirs) if isinstance(dirs, list) else (dirs or "")
-                first, last = r.get("first"), r.get("last")
-                if first and last and first != last:
-                    span = f'<span class="nw">{esc(first)}~{esc(last)}</span>'
-                else:
-                    span = f'<span class="nw">{esc(first or last or "")}</span>'
-                rows.append([f'<span class="nw">{esc(r.get("no"))}</span>', esc(dir_txt), span])
+                cells = [f'<span class="nw">{esc(r.get("no"))}</span>', esc(dir_txt)]
+                if has_time:
+                    first, last = r.get("first"), r.get("last")
+                    if first and last and first != last:
+                        span = f'<span class="nw">{esc(first)}~{esc(last)}</span>'
+                    else:
+                        span = f'<span class="nw">{esc(first or last or "")}</span>'
+                    cells.append(span)
+                elif use_stops:
+                    n = (stop_counts or {}).get(str(r.get("no")))
+                    cells.append(f'<span class="nw">{fmt(n)}</span>' if n else "")
+                rows.append(cells)
             kinds = {r.get("tp") for r in lst if r.get("tp")}
-            note = "첫차·막차는 기점 출발 기준입니다. 출발 시각은 교통 상황에 따라 달라질 수 있습니다."
-            if len(kinds) == 1:
+            if has_time:
+                head = ["노선", "운행 방면", "운행 시각"]
+                note = "첫차·막차는 기점 출발 기준입니다. 출발 시각은 교통 상황에 따라 달라질 수 있습니다."
+            elif use_stops:
+                head = ["노선", "운행 방면", "정류장"]
+                note = ("정류장은 노선이 지나는 정류장 수입니다(국가대중교통정보센터 TAGO 기준). "
+                        "첫차·막차와 실시간 도착은 아래 '노선별 정류장'의 카카오맵 링크에서 확인하세요.")
+            else:
+                head = ["노선", "운행 방면"]
+                note = ""
+            if note and len(kinds) == 1:
                 note = f"전 노선 {next(iter(kinds))}입니다. " + note
-            secs.append((f"시내버스 노선 {fmt(len(lst))}개", note,
-                         _table_cells(["노선", "운행 방면", "운행 시각"], rows)))
+            secs.append((f"시내버스 노선 {fmt(len(lst))}개", note, _table_cells(head, rows)))
     cc = [x for x in (bus.get("city_codes") or []) if isinstance(x, dict)]
     if cc:
         secs.append(("시내버스 운영 정보", "", _table(
@@ -1872,7 +1909,13 @@ def _terminal_train_sections(data) -> list:
 
 def build_bus_page(site: Site, tabs: list):
     path = "guide/bus/"
-    secs = (_routes_sections(site.bus) + routes_json_sections(site.routes_json)
+    stop_counts = {}
+    for r in (site.routes_json or {}).get("routes") or []:
+        if isinstance(r, dict) and r.get("no"):
+            n = sum(len(c.get("stops") or []) for c in (r.get("cs") or []) if isinstance(c, dict))
+            if n:
+                stop_counts[str(r["no"])] = n
+    secs = (_routes_sections(site.bus, stop_counts) + routes_json_sections(site.routes_json)
             + _terminal_train_sections(site.data))
     title = f"{site.label} 버스 시간표 — 시내버스 실시간 도착·첫차 막차·시외버스 요금 | {site.label} 생활정보"
     desc = (f"{site.label} 시내버스 시간표와 실시간 도착, 첫차·막차, 시외·고속버스 행선지별 출발 시각과 요금을 정리했습니다. "

@@ -4807,7 +4807,7 @@ function bmReset(){
 }
 function loadRoutes(){
   if (_routes) return Promise.resolve(_routes);
-  return fetch('./routes.json?v=20261212b', { cache: 'force-cache' }).then(r => r.json()).then(d => { _routes = d; return d; });
+  return fetch('./routes.json?v=20261212c', { cache: 'force-cache' }).then(r => r.json()).then(d => { _routes = d; return d; });
 }
 function drawCourse(r, idx){
   const c = r.cs[idx];
