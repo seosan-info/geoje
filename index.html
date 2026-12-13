@@ -1545,8 +1545,8 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 </head>
 <body>
 
-<a class="dealdock" data-hotdeal-topbar="1" href="https://seosan-info.github.io/hotdeal/" target="_blank" rel="noopener noreferrer" aria-label="오늘의 실시간 쿠팡 핫딜 바로보기 (새 탭)">
-  <span class="dl-in"><b><span aria-hidden="true">🔥</span> <span class="dt-tx">오늘의 실시간 쿠팡 핫딜</span> <span class="db-cta">바로보기 <span aria-hidden="true">→</span></span></b></span>
+<a class="dealdock" data-hotdeal-topbar="1" href="https://seosan-info.github.io/hotdeal/" target="_blank" rel="noopener noreferrer" aria-label="오늘만 이 가격! 실시간 쿠팡 특가 (새 탭)">
+  <span class="dl-in"><b><span aria-hidden="true">📢</span> <span class="dt-tx">오늘만 이 가격! 실시간 쿠팡 특가</span> <span class="db-cta">구경하기 <span aria-hidden="true">→</span></span></b></span>
 </a>
 
 <header class="hero" id="top">
@@ -5274,6 +5274,13 @@ main{padding-top:9px;padding-bottom:30px}
 #list .card .extra .facts{margin:7px 0 0;padding:7px 0 0;border-top:1px dashed var(--line2)}
 #list .card .extra p.specs{margin:7px 0 0}
 #list .card .dc-more{align-self:flex-start;display:inline-block;text-align:left;margin-top:4px;font-size:12.2px}
+
+/* ══ 최하단 강제 오버라이드: 천안 (스타일 4: 비비드 옐로우 & 블랙 볼드) ══ */
+.dealdock{position:sticky!important;top:0!important;left:auto!important;right:auto!important;overflow:hidden!important;
+  background:linear-gradient(92deg, #fef08a 0%, #fde047 50%, #facc15 100%)!important;color:#0f172a!important;border-bottom:none!important;
+  box-shadow:0 3px 14px rgba(234,179,8,.35)!important}
+.dealdock .dl-in>b{color:#0f172a!important;text-shadow:none!important}
+.dealdock .db-cta{background:#0f172a!important;color:#fde047!important}
 </style>
 <script>
 /* 카드 슬림화 + 설명 2줄 접기 · 더보기 토글 — 2026-12-11
