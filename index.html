@@ -3381,39 +3381,6 @@ function hdNote(){
 function hdTail(){
   return `<a class="hd-all" href="${HOTDEAL_URL}" target="_blank" rel="noopener noreferrer">전체 핫딜 더보기 →</a>`;
 }
-/* ── 쿠팡 앱 열기(2026-12-13) ───────────────────────────────
-   안드로이드에서 홈 화면에 추가(PWA)·새 창으로 핫딜 카드를 누르면
-   쿠팡 페이지가 스스로 coupang:// 를 부르지만 사용자 동작이 없다고 브라우저가 막아
-   앱 대신 쿠팡 웹으로 떨어진다. → 누른 순간 intent:// 로 쿠팡 앱에 직접 넘긴다.
-   앱이 없거나 열 수 없으면 S.browser_fallback_url 로 원래 링크가 열린다. */
-function coupangIntent(href){
-  try{
-    const u = new URL(href, location.href);
-    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
-    if (!/(^|\.)coupang\.com$/i.test(u.hostname)) return '';
-    const path = (u.pathname || '/') + (u.search || '');
-    return 'intent://' + u.host + path + '#Intent;scheme=' + u.protocol.slice(0, -1)
-      + ';action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE'
-      + ';package=com.coupang.mobile'
-      + ';S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
-  }catch(e){ return ''; }
-}
-function coupangAppHandoff(){
-  try{
-    if (!/Android/i.test(navigator.userAgent)) return false;
-    return !/KAKAOTALK|NAVER\(inapp|Daangn|DaumApps|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
-  }catch(e){ return false; }
-}
-document.addEventListener('click', function(ev){
-  const t = ev.target;
-  const a = t && t.closest ? t.closest('a.hd-card, a[href*="link.coupang.com"]') : null;
-  if (!a || !coupangAppHandoff()) return;
-  const to = coupangIntent(a.getAttribute('href'));
-  if (!to) return;
-  ev.preventDefault();
-  location.href = to;
-}, true);
-
 function hdPaint(){
   if (!el || !el.list || state.tier !== 'hotdeal') return;
   const n = HD_ITEMS ? HD_ITEMS.length : 0;
