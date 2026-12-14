@@ -2703,7 +2703,15 @@ function nstopLoad(silent, peek){
     if (_req !== NSTOP.reqId) return;
     const d = NSTOP.dirs[i];
     if (!d || !d.node || d.node.id !== nodes[i].id) return;
-    if (res) nsTopSave(nodes[i].id, res);
+    if (res && res.items && res.items.length) nsTopSave(nodes[i].id, res);
+    else {
+      /* 이번 응답이 비었거나 실패해도 방금까지 보던 값(3분)이 있으면 지우지 않는다 */
+      const c = nsTopCache(nodes[i].id, 180e3);
+      if (c && c.items && c.items.length){
+        res = Object.assign({}, c, { stale:1,
+          routes:(res && res.routes && res.routes.length) ? res.routes : (c.routes || []) });
+      }
+    }
     d.res = res || { items:[], routes:[], dirLabel:'', count:0, loading:false };
     NSTOP.at = nsClock();
     if (document.getElementById('nstopBody')) nstopPaint();
