@@ -2194,7 +2194,9 @@ function nsCard(d, g){
   const items = (res && res.items) || [];
   const routes = (res && res.routes) || [];
   const hasBis = items.some(x => x.src === 'bis');
-  const badge = items.length
+  const badge = (items.length && res && res.stale)
+    ? '<span class="nbadge wait">지난 정보</span>'
+    : items.length
     ? (hasBis ? '<span class="nbadge live"><i class="live-dot" aria-hidden="true"></i>실시간</span>' : '<span class="nbadge gps">실시간 GPS</span>')
     : (res && res.loading ? '<span class="nbadge wait"><i class="live-dot" aria-hidden="true"></i>확인 중</span>'
       : '<span class="nbadge none">도착정보 없음</span>');
@@ -2313,6 +2315,12 @@ function nsTopCache(id, ttl){
     if (o && o.v && (ttl == null || Date.now() - o.t < ttl)) return o.v;
   } catch(e){}
   return null;
+}
+function nsTopAge(id){
+  try {
+    const o = JSON.parse(localStorage.getItem(nsTopKey(id)) || 'null');
+    return o ? (Date.now() - o.t) : null;
+  } catch(e){ return null; }
 }
 function nsTopSave(id, res){
   try { localStorage.setItem(nsTopKey(id), JSON.stringify({ t:Date.now(), v:res })); } catch(e){}
@@ -2661,38 +2669,63 @@ function nsStopTop3(nodeId){
 }
 
 /* 정류장 카드 — ① 캐시/노선 목록으로 0ms 선표시 → ② 실시간 도착이 오면 카드만 교체 */
-function nstopLoad(silent){
+function nstopLoad(silent, peek){
   const g = NSTOP.groups[NSTOP.gi];
   if (!g) return;
   /* 새 정류장을 클릭하면 이전에 진행 중이던 조회는 버리고 방금 클릭한 정류장을 즉시 조회한다 */
   var _q = NSTOP.gi + '|' + (g.name || '') + '|' + ((g.nodes && g.nodes[0] && g.nodes[0].id) || '');
   if (NSTOP.busy && NSTOP.busyQ !== _q){ NSTOP.gen++; NSTOP.busy = false; }
+  const nodes = g.nodes.slice(0, 2);
+  /* ① 탭을 열면 캐시(최대 10분)로 곧바로 그린다 — '확인 중' 빈 화면을 거치지 않는다.
+        90초가 지난 캐시는 '지난 정보' 배지로 표시하고 뒤에서 새 값으로 바꾼다. */
+  if (!silent || !NSTOP.dirs.length){
+    const fresh = nodes.map(n => {
+      const c = nsTopCache(n.id, 600e3);
+      if (!c) return null;
+      const a = nsTopAge(n.id);
+      if (a != null && a > 90e3) return Object.assign({}, c, { stale:1 });
+      return c;
+    });
+    NSTOP.dirs = nodes.map((n, i) => ({ node:n, res: fresh[i] || nsTopMeta(n) }));
+    if (!NSTOP.at) NSTOP.at = nsClock();
+    if (document.getElementById('nstopBody')) nstopPaint();
+  }
+  /* peek: 45초 안 캐시가 다 있으면 네트워크를 부르지 않고 그 캐시 화면을 그대로 둔다 */
+  if (peek && nodes.every(n => { const a = nsTopAge(n.id); return a != null && a < 45e3; })) return;
   if (NSTOP.busy){ setTimeout(function(){ if (!NSTOP.busy) nstopLoad(silent); }, 300); return; }
   NSTOP.busyQ = _q;
   NSTOP.reqId = (NSTOP.reqId || 0) + 1;
   var _req = NSTOP.reqId;
   NSTOP.busy = true;
-  const nodes = g.nodes.slice(0, 2);
-  if (!silent || !NSTOP.dirs.length){
-    const fresh = nodes.map(n => nsTopCache(n.id, 45e3));
-    NSTOP.dirs = nodes.map((n, i) => ({ node:n, res: fresh[i] || nsTopMeta(n) }));
-    if (!NSTOP.at) NSTOP.at = nsClock();
-    nstopPaint();
-  }
-  nsBar('도착정보 확인 중…', true);
-  /* ① action=fastest 한 방 조회(정류장당 1회) → ② 실패하면 기존 정류장별 다중 호출로 폴백 */
-  nsFastBoard(nodes).then(map => nodes.map(n => map[n.id] || null))
-    .catch(() => Promise.all(nodes.map(n => { try { return nsStopTop3(n.id); } catch(e) { return Promise.resolve(null); } })))
-    .then(list => {
-    if (_req !== NSTOP.reqId) return;   /* 다른 정류장을 눌러 버려진 응답 */
-    NSTOP.dirs = nodes.map((n, i) => ({ node:n, res:list[i] || { items:[], routes:[], dirLabel:'', count:0 } }));
-    nodes.forEach((n, i) => { if (list[i]) nsTopSave(n.id, list[i]); });
+  /* ② 정류장마다 응답이 오는 대로 그 카드만 채운다 (두 곳을 다 기다리지 않는다) */
+  let left = nodes.length;
+  const put = function(i, res){
+    if (_req !== NSTOP.reqId) return;
+    const d = NSTOP.dirs[i];
+    if (!d || !d.node || d.node.id !== nodes[i].id) return;
+    if (res) nsTopSave(nodes[i].id, res);
+    d.res = res || { items:[], routes:[], dirLabel:'', count:0, loading:false };
     NSTOP.at = nsClock();
-    NSTOP.busy = false;
-    nstopPaint();
-    nsFastMore(nodes);
-    nsPrefetchMeta(g);
-  }).catch(() => { if (_req !== NSTOP.reqId) return; NSTOP.busy = false; NSTOP.at = nsClock(); nstopPaint(); });
+    if (document.getElementById('nstopBody')) nstopPaint();
+  };
+  const done = function(){
+    if (--left > 0 || _req !== NSTOP.reqId) return;
+    NSTOP.busy = false; NSTOP.at = nsClock(); nstopPaint();
+    nsFastMore(nodes); nsPrefetchMeta(g);
+  };
+  if (!nodes.some(function(n, i){ const d = NSTOP.dirs[i]; return d && d.res && d.res.items && d.res.items.length; }))
+    nsBar('도착정보 확인 중…', true);
+  nodes.forEach(function(n, i){
+    nsFastBoard([n]).then(function(map){ return (map && map[n.id]) || null; })
+      .catch(function(){ try { return Promise.resolve(nsStopTop3(n.id)); } catch(e) { return Promise.resolve(null); } })
+      .then(function(res){ put(i, res); }).then(done, done);
+  });
+  /* 응답이 오래 걸려도 화면이 '확인 중'에 묶이지 않게 8초 뒤 한 번 더 그린다 */
+  setTimeout(function(){
+    if (_req !== NSTOP.reqId || !NSTOP.busy) return;
+    NSTOP.busy = false; NSTOP.at = nsClock();
+    if (document.getElementById('nstopBody')) nstopPaint();
+  }, 8000);
 }
 
 function nstopPick(i){
@@ -2863,18 +2896,28 @@ function nstopBind(){
       nsSearchClose();
     });
   }
-  if (NSTOP.groups.length){ nstopPaint(); nstopLoad(true); }
-  else {
+  const _cold = function(){
+      nsProvisional(NSTOP.sel ? NSTOP.sel.label : (NS_HUBS[0] || {}).t);
+      const p = nsSavedPick();
+      if (p){
+        const hb = p.hub ? NS_HUBS.filter(h => h.t === p.hub)[0] : null;
+        nsPickStop({ nm:p.nm, id:p.id, label:p.label, hub:hb || null, lat:p.lat, lng:p.lng });
+      } else if (!nsAutoStart()){
+        const sv = nsSaved();
+        if (sv) nstopNearby(sv.lat, sv.lng, true);
+      }
+  };
+  if (NSTOP.groups.length){ nstopPaint(); nstopLoad(true, 1); }
+  else if (NSTOP.pre){
+    /* 선조회(프리페치)가 이미 돌고 있으면 그 응답을 그대로 쓴다 — 같은 정류장을 두 번 조회하지 않는다 */
     nsProvisional(NSTOP.sel ? NSTOP.sel.label : (NS_HUBS[0] || {}).t);
-    const p = nsSavedPick();
-    if (p){
-      const hb = p.hub ? NS_HUBS.filter(h => h.t === p.hub)[0] : null;
-      nsPickStop({ nm:p.nm, id:p.id, label:p.label, hub:hb || null, lat:p.lat, lng:p.lng });
-    } else if (!nsAutoStart()){
-      const sv = nsSaved();
-      if (sv) nstopNearby(sv.lat, sv.lng, true);
-    }
+    const _t0 = Date.now();
+    const _w = setInterval(function(){
+      if (NSTOP.groups.length){ clearInterval(_w); try{ nstopPaint(); nstopLoad(true, 1); }catch(e){} return; }
+      if (Date.now() - _t0 > 7000){ clearInterval(_w); try{ _cold(); }catch(e){} }
+    }, 250);
   }
+  else _cold();
   nsHubState();
   nstopStart();
 }
@@ -2882,7 +2925,7 @@ function nstopBind(){
 renderAll();
 
 /* 메인 화면 렌더링을 마친 뒤 버스 탭 자료를 백그라운드로 미리 받아 둔다 — 탭 클릭 즉시 표시 */
-setTimeout(function(){ try{ nstopPrefetch(); }catch(e){} }, 1000);
+setTimeout(function(){ try{ nstopPrefetch(); }catch(e){} }, 200);
 try{ statMeSetup(); }catch(e){}
 try{ statView(); }catch(e){}
 
