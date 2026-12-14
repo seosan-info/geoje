@@ -1982,8 +1982,10 @@ main{padding-top:9px;padding-bottom:30px}
 
 <style id="sharepilot-css">
 /* ── 공유 버튼 (2026-12-14) ─────────────────────────────────── */
-#searchrow{flex-wrap:nowrap!important;gap:7px!important}
-#searchrow .searchbox{flex:1 1 auto!important;min-width:0!important}
+#searchrow{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:7px!important}
+#searchrow .searchbox{flex:1 1 0%!important;min-width:0!important;max-width:none!important}
+#searchrow .sharebtn{order:2}
+#searchrow .georow,#searchrow .offgeo{order:3;flex:1 1 100%!important;min-width:0!important}
 .sharebtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
   height:38px;padding:0 11px;border-radius:12px;border:1px solid var(--line,#e3e7e1);background:#fff;
   color:var(--green-d,#155141);font:inherit;font-size:12.4px;font-weight:800;letter-spacing:-.03em;
