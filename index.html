@@ -1637,6 +1637,10 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
         </button>
         <span class="geomsg" id="geomsg" role="status" aria-live="polite"></span>
       </div>
+          <button class="sharebtn" id="shareBtn" type="button" aria-label="이 페이지 링크 공유하기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.3 10.7l7.4-4.1M8.3 13.3l7.4 4.1"/></svg>
+        <span>공유</span>
+      </button>
     </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="큰 분류"></div>
   </div>
@@ -1976,5 +1980,106 @@ main{padding-top:9px;padding-bottom:30px}
 .dealdock .db-cta{background:#0f172a!important;color:#fde047!important}
 </style>
 
+<style id="sharepilot-css">
+/* ── 공유 버튼 (2026-12-14) ─────────────────────────────────── */
+#searchrow{flex-wrap:nowrap!important;gap:7px!important}
+#searchrow .searchbox{flex:1 1 auto!important;min-width:0!important}
+.sharebtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:38px;padding:0 11px;border-radius:12px;border:1px solid var(--line,#e3e7e1);background:#fff;
+  color:var(--green-d,#155141);font:inherit;font-size:12.4px;font-weight:800;letter-spacing:-.03em;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 2px rgba(22,33,28,.07)}
+.sharebtn svg{width:15px;height:15px;flex:0 0 auto;display:block}
+.sharebtn:active{background:#eef4ef}
+@media(hover:hover){.sharebtn:hover{background:#f3f9f5}}
+.sharebtn:focus-visible{outline:2px solid var(--green,#1f6b52);outline-offset:2px}
+.sharetoast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,10px);z-index:2147483000;
+  max-width:calc(100vw - 28px);padding:11px 15px;border-radius:13px;background:rgba(22,36,30,.95);color:#fff;
+  font-size:12.7px;font-weight:750;line-height:1.45;letter-spacing:-.02em;text-align:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+.sharetoast.on{opacity:1;transform:translate(-50%,0)}
+/* ── 마트 휴무일 캘린더 (서산 파일럿) ─────────────────────────── */
+.martcal{margin:0 0 9px;padding:9px 10px;border:1px solid #d7e6db;border-radius:13px;
+  background:linear-gradient(180deg,#f4fbf6,#edf7f1);display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.martcal[hidden]{display:none!important}
+.martcal .mc-tx{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:1px}
+.martcal .mc-tx b{font-size:12.4px;font-weight:800;color:#155141;letter-spacing:-.03em;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.martcal .mc-tx span{font-size:11.2px;font-weight:600;color:#5c6b60;letter-spacing:-.02em;line-height:1.3;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.martcal .mc-btn{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;height:31px;padding:0 11px;
+  border-radius:9px;border:0;background:var(--green,#1f6b52);color:#fff;font:inherit;font-size:11.9px;
+  font-weight:800;letter-spacing:-.03em;cursor:pointer;white-space:nowrap;box-shadow:0 2px 6px rgba(31,107,82,.24)}
+.martcal .mc-btn:active{transform:translateY(1px)}
+.martcal .mc-btn[data-done]{background:#e8f2ec;color:#155141;box-shadow:none}
+</style>
+<script id="sharepilot-js" data-sharepilot="1">
+/* ── 공유 버튼 (2026-12-14) ──────────────────────────────────────────
+   · 안드로이드·아이폰: navigator.share → 카카오톡·문자·밴드 공유 시트
+   · PC·미지원 브라우저: 링크 복사 + 2초 안내
+   · ?me=1·?notrack=1 등 추적 파라미터는 공유 주소에서 뺍니다. */
+(function(){
+  var REGION = '거제';
+  var btn = document.getElementById('shareBtn');
+  var toastEl = null, toastTimer = null;
+  function toast(msg){
+    if (!toastEl){
+      toastEl = document.createElement('div');
+      toastEl.className = 'sharetoast';
+      toastEl.setAttribute('role','status');
+      toastEl.setAttribute('aria-live','polite');
+      document.body.appendChild(toastEl);
+    }
+    toastEl.textContent = msg;
+    toastEl.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2300);
+  }
+  function cleanUrl(){ return location.origin + location.pathname; }
+  function legacyCopy(url){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = url; ta.setAttribute('readonly','');
+      ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      try{ ta.setSelectionRange(0, url.length); }catch(e){}
+      var done = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return done;
+    }catch(e){ return false; }
+  }
+  function copyLink(){
+    var url = cleanUrl();
+    var okMsg = '링크가 복사되었어요! 단톡방에 붙여넣기 해보세요';
+    var ok = function(){ toast(okMsg); };
+    var fail = function(){ toast(legacyCopy(url) ? okMsg : '주소창의 주소를 길게 눌러 복사해 주세요'); };
+    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
+      try{ navigator.clipboard.writeText(url).then(ok, fail); return; }catch(e){}
+    }
+    fail();
+  }
+  function canNativeShare(){
+    if (!navigator.share) return false;
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+  }
+  if (btn) btn.addEventListener('click', function(){
+    var payload = {
+      title: document.title,
+      text: REGION + ' 심야약국·일요일 병원·마트 휴무일·버스·나들이 바로 확인',
+      url: cleanUrl()
+    };
+    if (canNativeShare()){
+      try{
+        var p = navigator.share(payload);
+        if (p && p.then) p.then(function(){}, function(err){
+          if (err && err.name === 'AbortError') return;   /* 사용자가 공유를 닫음 */
+          copyLink();
+        });
+        return;
+      }catch(e){}
+    }
+    copyLink();
+  });
+})();
+</script>
 </body>
 </html>
