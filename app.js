@@ -2663,6 +2663,7 @@ function nsStopTop3(nodeId){
 /* 정류장 카드 — ① 캐시/노선 목록으로 0ms 선표시 → ② 실시간 도착이 오면 카드만 교체 */
 function nstopLoad(silent){
   const g = NSTOP.groups[NSTOP.gi];
+  if (!g) return;
   /* 새 정류장을 클릭하면 이전에 진행 중이던 조회는 버리고 방금 클릭한 정류장을 즉시 조회한다 */
   var _q = NSTOP.gi + '|' + (g.name || '') + '|' + ((g.nodes && g.nodes[0] && g.nodes[0].id) || '');
   if (NSTOP.busy && NSTOP.busyQ !== _q){ NSTOP.gen++; NSTOP.busy = false; }
