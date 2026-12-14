@@ -1674,7 +1674,6 @@ function hdFetch(){
       const arr = Array.isArray(j) ? j : ((j && (j.items || j.deals)) || []);
       HD_TOTAL = (j && j.counts && j.counts.total) || arr.length;
       const valid = arr.filter(d => d && (d.name || d.title) && Number(d.price) > 0);
-      valid.sort((a, b) => (Number(b.discount||0) - Number(a.discount||0)) || (b.lowestObserved?1:0) - (a.lowestObserved?1:0));
       HD_ITEMS = valid.slice(0, 40);
       HD_AT = Date.now();
       HD_FAIL = !HD_ITEMS.length;
