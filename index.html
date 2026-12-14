@@ -1568,6 +1568,86 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 .evlist li .evtg:focus-visible{outline:2px solid var(--green-d,#1f6b3a);outline-offset:2px}
 .evlist .evhead{flex-wrap:nowrap}
 .evlist .evhead .hb{flex:0 0 auto}
+
+/* ══ 🔗 히어로 '설치' 옆 공유 아이콘 버튼 (2026-12-14 시안2 확정) ═════════════
+   탭 아래 알약 버튼 대신, 제목줄 오른쪽 설치 버튼 옆에 아이콘만 둔다.
+   높이는 설치 버튼과 같게 늘려 맞추고(align-items:stretch), 아이콘만 넣어 폭을 좁게 유지한다. */
+.hero-acts{display:flex;align-items:stretch;gap:6px;flex:0 0 auto}
+.hero-share{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;
+  width:24px;padding:0;border-radius:999px;cursor:pointer;
+  background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.72);color:var(--ink,#16211c);
+  box-shadow:0 1px 3px rgba(0,0,0,.16);backdrop-filter:blur(6px);
+  -webkit-tap-highlight-color:transparent;
+  transition:background .16s,border-color .16s,color .16s,transform .16s,box-shadow .16s}
+.hero-share svg{width:14.5px;height:14.5px;display:block}
+@media(hover:hover){.hero-share:hover{background:#fff;border-color:#fff;color:var(--green-d,#155141)}}
+.hero-share:active{transform:scale(.94)}
+.hero-share:focus-visible{outline:2px solid #ffe08a;outline-offset:2px}
+.hero-share.copied{background:var(--green,#1f6b52);border-color:var(--green,#1f6b52);color:#fff;box-shadow:0 3px 10px rgba(31,107,82,.34)}
+@media(max-width:560px){
+  .hero-acts{gap:5px}
+  .hero-share{width:23px}
+  .hero-share svg{width:13.5px;height:13.5px}
+}
+/* 복사 알림 — 화면 아래 가운데, 카톡에서도 잘 보이게 */
+.shtoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));z-index:140;
+  width:max-content;max-width:min(90vw,420px);padding:11px 18px;border-radius:999px;background:rgba(18,30,25,.95);color:#fff;
+  font-size:12.8px;font-weight:650;letter-spacing:-.02em;line-height:1.4;text-align:center;word-break:keep-all;
+  box-shadow:0 12px 32px rgba(9,20,15,.3);opacity:0;transform:translate(-50%,10px);pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease}
+.shtoast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.shtoast{transition:none}}
+/* 복사가 막힌 브라우저(카톡 인앱 등) — 글을 직접 보여 주고 길게 눌러 복사하게 한다 */
+.shfall{position:fixed;inset:0;z-index:130;display:none;background:rgba(12,22,18,.5);padding:16px}
+.shfall.on{display:flex;align-items:flex-end;justify-content:center}
+.shfall .shf-card{width:100%;max-width:520px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);
+  overflow:auto;background:#fff;border-radius:18px;padding:16px 16px 13px;box-shadow:0 18px 44px rgba(9,20,15,.3);overscroll-behavior:contain}
+.shfall h3{margin:0 0 4px;font-size:14px;letter-spacing:-.03em}
+.shfall p{margin:0 0 9px;font-size:12px;color:var(--muted,#79847e);line-height:1.5;word-break:keep-all}
+.shfall textarea{width:100%;height:150px;padding:10px;border:1px solid var(--line,#e3e7e1);border-radius:12px;
+  font:inherit;font-size:12px;line-height:1.55;color:var(--ink2,#3d4a44);background:#fbfcfa;resize:none}
+.shfall .shf-btns{display:flex;gap:7px;margin-top:10px}
+.shfall .shf-btns button{flex:1;min-height:40px;border-radius:999px;border:1px solid var(--line,#e3e7e1);background:#fff;
+  font:inherit;font-size:13px;font-weight:750;color:var(--ink2,#3d4a44);cursor:pointer}
+.shfall .shf-btns .pri{background:var(--green,#1f6b52);border-color:var(--green,#1f6b52);color:#fff}
+
+/* ── 🎄 크리스마스·연휴 특집 띠배너 (히어로 아래 · 탭 위) — 2026-12-14 ── */
+.xmasrow{padding-top:12px}
+.xmasbar{display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;text-decoration:none;
+  color:#fff;padding:11px 13px;border-radius:14px;
+  background:linear-gradient(96deg,#0f3a2c 0%,#1a5540 54%,#1f6b52 100%);
+  border:1px solid rgba(255,224,138,.42);
+  box-shadow:0 8px 20px rgba(15,58,44,.18)}
+.xmasbar::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.55;
+  background:
+    radial-gradient(1.6px 1.6px at 18% 26%,rgba(255,255,255,.9),transparent 60%),
+    radial-gradient(1.6px 1.6px at 62% 18%,rgba(255,255,255,.7),transparent 60%),
+    radial-gradient(2px 2px at 86% 70%,rgba(255,224,138,.85),transparent 60%),
+    radial-gradient(1.6px 1.6px at 38% 78%,rgba(255,255,255,.55),transparent 60%),
+    radial-gradient(2px 2px at 6% 62%,rgba(255,255,255,.5),transparent 60%)}
+.xmasbar::after{content:"";position:absolute;left:-30%;top:0;width:22%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.26),rgba(255,255,255,0));
+  transform:skewX(-18deg);animation:xbShine 7s ease-in-out infinite}
+@keyframes xbShine{0%,74%{left:-30%}88%,100%{left:132%}}
+.xmasbar .xb-ico{position:relative;z-index:1;flex:0 0 auto;font-size:20px;line-height:1;
+  font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif}
+.xmasbar .xb-tx{position:relative;z-index:1;display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
+.xmasbar .xb-tx b{font-size:12.9px;font-weight:800;letter-spacing:-.035em;line-height:1.32;
+  text-shadow:0 1px 6px rgba(6,26,20,.35)}
+.xmasbar .xb-tx i{font-size:11.2px;font-style:normal;font-weight:600;color:rgba(255,255,255,.8);
+  letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xmasbar .xb-go{position:relative;z-index:1;flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;
+  padding:6px 11px;border-radius:999px;background:#ffe08a;color:#5b3706;
+  font-size:11.8px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;
+  box-shadow:0 3px 10px rgba(6,26,20,.26);transition:transform .18s ease,box-shadow .18s ease}
+@media(hover:hover){.xmasbar:hover .xb-go{transform:translateX(2px);box-shadow:0 5px 14px rgba(6,26,20,.32)}}
+.xmasbar:focus-visible{outline:3px solid #ffe08a;outline-offset:2px}
+@media(min-width:561px){
+  .xmasbar .xb-tx{flex-direction:row;align-items:baseline;gap:9px}
+  .xmasbar .xb-tx b{font-size:13.6px;white-space:nowrap}
+  .xmasbar .xb-tx i{font-size:12px}
+}
+
 </style>
 <script id="evfold-js">
 (function(){
@@ -1607,7 +1687,12 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     <div class="hero-card">
       <div class="hero-titlerow">
         <h1><span class="mark">거제 생활정보</span></h1>
-        <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
+        <div class="hero-acts">
+          <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
+          <button class="hero-share" id="heroShare" type="button" aria-label="공유하기" title="공유하기">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.35 10.75 15.65 6.45"/><path d="M8.35 13.25l7.3 4.3"/></svg>
+          </button>
+        </div>
       </div>
       <div class="hero-hubrow">
         <a class="hero-hub" id="hubBtn" href="https://seosan-info.github.io/gyeongnam/" aria-label="경남 통합생활정보로 이동">
@@ -1621,6 +1706,17 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     </div>
   </div>
 </header>
+
+<div class="wrap xmasrow">
+  <a class="xmasbar" id="xmasbar" href="./special.html" aria-label="크리스마스·연말연시 특집 — 아이랑 실내 나들이와 연휴 문 여는 병원·약국 보기">
+    <span class="xb-ico" aria-hidden="true">🎄</span>
+    <span class="xb-tx">
+      <b>크리스마스·연말연시, 아이랑 실내 나들이</b>
+      <i>연휴 문 여는 병원·약국까지 한 번에</i>
+    </span>
+    <span class="xb-go">보기 <span aria-hidden="true">→</span></span>
+  </a>
+</div>
 
 <div class="toolbar">
   <div class="wrap">
@@ -1637,10 +1733,6 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
         </button>
         <span class="geomsg" id="geomsg" role="status" aria-live="polite"></span>
       </div>
-          <button class="sharebtn" id="shareBtn" type="button" aria-label="이 페이지 링크 공유하기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.3 10.7l7.4-4.1M8.3 13.3l7.4 4.1"/></svg>
-        <span>공유</span>
-      </button>
     </div>
     <div class="tabs" id="tabs" role="tablist" aria-label="큰 분류"></div>
   </div>
@@ -1981,24 +2073,6 @@ main{padding-top:9px;padding-bottom:30px}
 </style>
 
 <style id="sharepilot-css">
-/* ── 공유 버튼 (2026-12-14) ─────────────────────────────────── */
-#searchrow{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:7px!important}
-#searchrow .searchbox{flex:1 1 0%!important;min-width:0!important;max-width:none!important}
-#searchrow .sharebtn{order:2}
-#searchrow .georow,#searchrow .offgeo{order:3;flex:1 1 100%!important;min-width:0!important}
-.sharebtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:4px;
-  height:38px;padding:0 11px;border-radius:12px;border:1px solid var(--line,#e3e7e1);background:#fff;
-  color:var(--green-d,#155141);font:inherit;font-size:12.4px;font-weight:800;letter-spacing:-.03em;
-  cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 1px 2px rgba(22,33,28,.07)}
-.sharebtn svg{width:15px;height:15px;flex:0 0 auto;display:block}
-.sharebtn:active{background:#eef4ef}
-@media(hover:hover){.sharebtn:hover{background:#f3f9f5}}
-.sharebtn:focus-visible{outline:2px solid var(--green,#1f6b52);outline-offset:2px}
-.sharetoast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,10px);z-index:2147483000;
-  max-width:calc(100vw - 28px);padding:11px 15px;border-radius:13px;background:rgba(22,36,30,.95);color:#fff;
-  font-size:12.7px;font-weight:750;line-height:1.45;letter-spacing:-.02em;text-align:center;
-  box-shadow:0 10px 26px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
-.sharetoast.on{opacity:1;transform:translate(-50%,0)}
 /* ── 마트 휴무일 캘린더 (서산 파일럿) ─────────────────────────── */
 .martcal{margin:0 0 9px;padding:9px 10px;border:1px solid #d7e6db;border-radius:13px;
   background:linear-gradient(180deg,#f4fbf6,#edf7f1);display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
@@ -2014,73 +2088,245 @@ main{padding-top:9px;padding-bottom:30px}
 .martcal .mc-btn:active{transform:translateY(1px)}
 .martcal .mc-btn[data-done]{background:#e8f2ec;color:#155141;box-shadow:none}
 </style>
-<script id="sharepilot-js" data-sharepilot="1">
-/* ── 공유 버튼 (2026-12-14) ──────────────────────────────────────────
-   · 안드로이드·아이폰: navigator.share → 카카오톡·문자·밴드 공유 시트
-   · PC·미지원 브라우저: 링크 복사 + 2초 안내
-   · ?me=1·?notrack=1 등 추적 파라미터는 공유 주소에서 뺍니다. */
-(function(){
-  var REGION = '거제';
-  var btn = document.getElementById('shareBtn');
-  var toastEl = null, toastTimer = null;
+<script>
+/* ── 🔗 히어로 '설치' 옆 공유 아이콘 버튼 (2026-12-14 시안2 확정) ────────────
+   · 누르면 단톡방 요약 문구 + URL이 바로 클립보드로 가고 토스트가 뜬다.
+   · 요약 문구는 화면과 같은 데이터에서 그때그때 만든다 — 숫자가 바뀌면 문구도 같이 바뀐다.
+   · 카톡 인앱 브라우저는 클립보드 API 를 막는 경우가 있어 execCommand → 직접 보여 주기 순으로 넘어간다.
+   · 모바일에서 navigator.share 가 있으면 같은 문구를 공유 시트로도 넘긴다(취소해도 복사는 남는다). */
+(function () {
+  'use strict';
+  var btnShare = document.getElementById('heroShare');
+  if (!btnShare) return;
+
+  function nf(n){ return n == null ? '' : Number(n).toLocaleString('ko-KR'); }
+  function toInt(v){ var n = parseInt(String(v == null ? '' : v).replace(/[^0-9]/g, ''), 10); return isNaN(n) ? null : n; }
+  function siteUrl(){
+    var c = document.querySelector('link[rel="canonical"]');
+    var u = (c && c.href) ? c.href : (location.origin + location.pathname);
+    return String(u).replace(/[?#].*$/, '');
+  }
+  function siteName(){
+    var el = document.querySelector('.hero h1 .mark') || document.querySelector('.hero h1');
+    var t = el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+    if (!t) t = String(document.title || '').split('|')[0].trim();
+    return t.replace(/\s*생활정보$/, '').trim() || t || '우리 동네';
+  }
+  function kst(){ var n = new Date(Date.now() + 9 * 3600e3); return { y:n.getUTCFullYear(), m:n.getUTCMonth() + 1, d:n.getUTCDate(), w:n.getUTCDay() }; }
+  var WD = '일월화수목금토';
+
+  /* 이번 주말(토·일) — 오늘이 주말이면 오늘이 낀 주말 */
+  function weekend(){
+    var t = kst(), w = t.w;
+    var back = (w === 6) ? 0 : (w === 0 ? -1 : 6 - w);
+    var sat = Date.UTC(t.y, t.m - 1, t.d) + back * 864e5;
+    var a = new Date(sat), b = new Date(sat + 864e5);
+    var label = (a.getUTCMonth() === b.getUTCMonth())
+      ? (a.getUTCMonth() + 1) + '/' + a.getUTCDate() + '~' + b.getUTCDate()
+      : (a.getUTCMonth() + 1) + '/' + a.getUTCDate() + '~' + (b.getUTCMonth() + 1) + '/' + b.getUTCDate();
+    return { lo: sat, hi: sat + 864e5, label: label };
+  }
+  function isoMs(s){
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(s == null ? '' : s));
+    return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) : null;
+  }
+  function weekendEvents(){
+    try {
+      if (typeof EVENTS === 'undefined' || !EVENTS || !EVENTS.length) return null;
+      var wk = weekend(), n = 0;
+      for (var i = 0; i < EVENTS.length; i++) {
+        var e = EVENTS[i], a = isoMs(e && e.a), b = isoMs(e && e.b);
+        if (a == null || b == null) continue;
+        if (a <= wk.hi && b >= wk.lo) n++;
+      }
+      return n;
+    } catch (e) { return null; }
+  }
+  function tabNum(tier){
+    var b = document.querySelector('#tabs button[data-tier="' + tier + '"] .num');
+    return b ? toInt(b.textContent) : null;
+  }
+  function countTier(tier){
+    try { if (typeof tierCount === 'function') { var n = tierCount(tier); if (n != null) return n; } } catch (e) {}
+    try { if (typeof ALL !== 'undefined' && typeof inTier === 'function') return ALL.filter(function (o) { return inTier(o, tier); }).length; } catch (e) {}
+    return tabNum(tier);
+  }
+  function subCount(sub){
+    try { if (typeof ALL !== 'undefined') return ALL.filter(function (o) { return o && o.sub === sub; }).length; } catch (e) {}
+    return null;
+  }
+  function flagCount(flag){
+    try { if (typeof ALL !== 'undefined') return ALL.filter(function (o) { return !!(o && o[flag]); }).length; } catch (e) {}
+    return null;
+  }
+  function kidsShort(){
+    try { if (typeof KIDS !== 'undefined' && KIDS) return KIDS.filter(function (k) { return k && k.band === '1h'; }).length; } catch (e) {}
+    return null;
+  }
+  function dealStats(){
+    try {
+      if (typeof DEALS !== 'undefined' && DEALS && DEALS.length) {
+        var br = 0;
+        for (var i = 0; i < DEALS.length; i++) br += Number(DEALS[i] && DEALS[i].branches) || 0;
+        return { brands: DEALS.length, branches: br };
+      }
+    } catch (e) {}
+    return null;
+  }
+
+  /* 사람이 카톡에 그대로 붙여넣는 문구 — 줄바꿈·이모지 위치까지 손보지 않게 짧게 */
+  function summaryText(){
+    var t = kst(), name = siteName(), L = [];
+    var clinic = countTier('clinic'), pharm = subCount('약국');
+    var night = flagCount('night'), holiday = flagCount('holiday');
+    var kids = countTier('kids'), kid1 = kidsShort();
+    var ev = weekendEvents(), wk = weekend();
+    var deals = dealStats();
+    var gu = name.split(' ').pop();
+
+    L.push('[' + name + ' 생활정보] ' + t.m + '월 ' + t.d + '일(' + WD.charAt(t.w) + ') 기준');
+    L.push('');
+    if (clinic) L.push('🏥 병의원·약국 ' + nf(clinic) + '곳' + (pharm ? ' (약국 ' + nf(pharm) + '곳)' : ''));
+    if (night || holiday) {
+      var parts = [];
+      if (night) parts.push('야간진료 ' + nf(night) + '곳');
+      if (holiday) parts.push('일·공휴일 진료 ' + nf(holiday) + '곳');
+      L.push('🌙 ' + parts.join(' · '));
+    }
+    if (kids) L.push('🚗 아이 나들이 ' + nf(kids) + '곳' + (kid1 ? ' (1시간 내 ' + nf(kid1) + '곳)' : ''));
+    if (ev) L.push('🎉 이번 주말(' + wk.label + ') 축제·공연 ' + nf(ev) + '건');
+    else { var evAll = tabNum('events'); if (evAll) L.push('🎉 축제·공연 ' + nf(evAll) + '건 (이번 주말은 홈에서 확인)'); }
+    if (deals) L.push('🎁 ' + t.m + '월 할인·이벤트 ' + nf(deals.brands) + '개 브랜드' + (deals.branches ? ' (' + gu + ' ' + nf(deals.branches) + '개 지점)' : ''));
+    else { var dl = tabNum('deal'); if (dl) L.push('🎁 ' + t.m + '월 할인·이벤트 ' + nf(dl) + '곳'); }
+    L.push('');
+    L.push('야간·휴일 진료, 마트 휴무일, 아이 나들이까지 한 번에 확인하세요.');
+    L.push('👉 ' + siteUrl());
+    return L.join('\n');
+  }
+  function safeSummary(){
+    try { return summaryText(); } catch (e) { return '[' + siteName() + ' 생활정보]\n👉 ' + siteUrl(); }
+  }
+
+  var toastEl = null, toastTimer = 0;
   function toast(msg){
-    if (!toastEl){
+    if (!toastEl) {
       toastEl = document.createElement('div');
-      toastEl.className = 'sharetoast';
-      toastEl.setAttribute('role','status');
-      toastEl.setAttribute('aria-live','polite');
+      toastEl.className = 'shtoast';
+      toastEl.setAttribute('role', 'status');
+      toastEl.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastEl);
     }
     toastEl.textContent = msg;
     toastEl.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function(){ toastEl.classList.remove('on'); }, 2300);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
   }
-  function cleanUrl(){ return location.origin + location.pathname; }
-  function legacyCopy(url){
-    try{
+
+  function legacyCopy(text){
+    try {
       var ta = document.createElement('textarea');
-      ta.value = url; ta.setAttribute('readonly','');
-      ta.style.cssText = 'position:fixed;top:-1000px;left:0;opacity:0';
-      document.body.appendChild(ta); ta.select();
-      try{ ta.setSelectionRange(0, url.length); }catch(e){}
-      var done = document.execCommand('copy');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0';
+      ta.style.width = '1px'; ta.style.height = '1px';
+      ta.style.opacity = '0'; ta.style.pointerEvents = 'none';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
       document.body.removeChild(ta);
-      return done;
-    }catch(e){ return false; }
+      return ok;
+    } catch (e) { return false; }
   }
-  function copyLink(){
-    var url = cleanUrl();
-    var okMsg = '링크가 복사되었어요! 단톡방에 붙여넣기 해보세요';
-    var ok = function(){ toast(okMsg); };
-    var fail = function(){ toast(legacyCopy(url) ? okMsg : '주소창의 주소를 길게 눌러 복사해 주세요'); };
-    if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext){
-      try{ navigator.clipboard.writeText(url).then(ok, fail); return; }catch(e){}
+  function copyText(text){
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(v){ if (done) return; done = true; resolve(v); }
+      function fallback(){ finish(legacyCopy(text)); }
+      var guard = setTimeout(fallback, 1200);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            function () { clearTimeout(guard); finish(true); },
+            function () { clearTimeout(guard); fallback(); }
+          );
+        } else { clearTimeout(guard); fallback(); }
+      } catch (e) { clearTimeout(guard); fallback(); }
+    });
+  }
+
+  var sheet = null;
+  function showSheet(text){
+    if (!sheet) {
+      sheet = document.createElement('div');
+      sheet.className = 'shfall';
+      sheet.innerHTML = '<div class="shf-card" role="dialog" aria-modal="true" aria-labelledby="shfT">'
+        + '<h3 id="shfT">복사가 안 될 때</h3>'
+        + '<p>아래 글을 길게 눌러 전체 선택한 뒤 복사해서 카톡에 붙여넣어 주세요.</p>'
+        + '<textarea readonly aria-label="붙여넣을 글"></textarea>'
+        + '<div class="shf-btns"><button type="button" class="shf-cancel">닫기</button>'
+        + '<button type="button" class="pri shf-retry">다시 복사</button></div></div>';
+      document.body.appendChild(sheet);
+      sheet.addEventListener('click', function (e) {
+        if (e.target === sheet || (e.target.className || '').indexOf('shf-cancel') > -1) sheet.classList.remove('on');
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && sheet.classList.contains('on')) sheet.classList.remove('on');
+      });
+      sheet.querySelector('.shf-retry').addEventListener('click', function () {
+        var ta = sheet.querySelector('textarea');
+        ta.focus(); ta.select();
+        var ok = legacyCopy(ta.value);
+        if (ok) sheet.classList.remove('on');
+        toast(ok ? '카톡·단톡방용 요약이 복사됐어요!' : '글을 길게 눌러 복사해 주세요.');
+      });
     }
-    fail();
+    sheet.querySelector('textarea').value = text;
+    sheet.classList.add('on');
   }
-  function canNativeShare(){
-    if (!navigator.share) return false;
-    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+
+  function flashCopied(){
+    btnShare.classList.add('copied');
+    clearTimeout(flashCopied.t);
+    flashCopied.t = setTimeout(function () { btnShare.classList.remove('copied'); }, 1500);
   }
-  if (btn) btn.addEventListener('click', function(){
-    var payload = {
-      title: document.title,
-      text: REGION + ' 심야약국·일요일 병원·마트 휴무일·버스·나들이 바로 확인',
-      url: cleanUrl()
-    };
-    if (canNativeShare()){
-      try{
-        var p = navigator.share(payload);
-        if (p && p.then) p.then(function(){}, function(err){
-          if (err && err.name === 'AbortError') return;   /* 사용자가 공유를 닫음 */
-          copyLink();
-        });
-        return;
-      }catch(e){}
+
+  /* 클릭 한 번 = 요약 문구 복사 + 토스트. 공유 시트가 있는 기기에서는 같은 문구를 그쪽으로도 넘긴다. */
+  btnShare.addEventListener('click', function () {
+    var text = safeSummary();
+    copyText(text).then(function (ok) {
+      if (ok) { flashCopied(); toast('📋 단톡방 요약 문구가 복사됐어요!'); }
+      else { showSheet(text); }
+    });
+    if (navigator.share) {
+      try {
+        var p = navigator.share({ title: siteName() + ' 생활정보', text: text });
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      } catch (e) {}
     }
-    copyLink();
   });
+})();
+</script>
+<script>
+/* 🎄 크리스마스·연휴 특집 띠배너 — 연휴 하루 전과 연휴 당일(12/24·12/25·12/31·1/1)에만 보인다.
+   해가 바뀌어도 같은 날짜에 그대로 동작한다. ?special=1 로 강제 확인. */
+(function(){
+  var bar = document.getElementById('xmasbar'); if (!bar) return;
+  function keyDate(d){
+    var md = (d.getMonth() + 1) * 100 + d.getDate();
+    return md === 1224 || md === 1225 || md === 1231 || md === 101;
+  }
+  function shouldShow(d){ return keyDate(d); }
+  window.xmasBarShowOn = shouldShow;             /* 검증용 */
+  var now = new Date();
+  var forced = /[?&]special=1\b/.test(location.search);
+  var closed = false;
+  try {
+    closed = sessionStorage.getItem('xmasbar-off') ===
+      String(now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate());
+  } catch (e) {}
+  if (!forced && (!shouldShow(now) || closed)) bar.parentNode.removeChild(bar);
 })();
 </script>
 </body>
