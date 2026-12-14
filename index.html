@@ -1648,6 +1648,30 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
   .xmasbar .xb-tx i{font-size:12px}
 }
 
+
+/* ── 내 위치 버튼 — 히어로 카드 오른쪽 '홈 화면 추가' 바로 아래 (2026-12-15) ── */
+.hero-titlerow .hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto;min-width:0}
+.hero-side .hero-acts{align-items:stretch;justify-content:flex-end}
+.hero-georow{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0;flex-wrap:wrap;max-width:100%}
+#geobtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;
+  border:1px solid rgba(255,255,255,.46);background:rgba(255,255,255,.16);color:#fff;
+  font:inherit;font-size:12.2px;font-weight:750;letter-spacing:-.01em;line-height:1;white-space:nowrap;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+#geobtn svg{width:14px;height:14px;flex:0 0 auto}
+@media(hover:hover){#geobtn:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.64);transform:translateY(-1px)}}
+#geobtn[aria-pressed="true"]{background:#fff6d9;border-color:#e8c65f;color:#8a6410;
+  box-shadow:0 0 0 3px rgba(232,198,95,.22),0 6px 18px rgba(0,0,0,.16)}
+#geobtn[aria-pressed="true"] svg{color:#a8811a}
+#geobtn[disabled]{opacity:.7;cursor:default}
+#geobtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.geomsgrow{display:block}
+.geomsgrow .geomsg{display:block;margin:6px 0 0}
+.geomsgrow .geomsg:empty{display:none}
+@media(max-width:400px){
+  #geobtn{height:28px;padding:0 10px;font-size:11.4px;gap:4px}
+  #geobtn svg{width:13px;height:13px}
+}
 </style>
 <script id="evfold-js">
 (function(){
@@ -1687,12 +1711,15 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     <div class="hero-card">
       <div class="hero-titlerow">
         <h1><span class="mark">거제 생활정보</span></h1>
-        <div class="hero-acts">
+        <div class="hero-side"><div class="hero-acts">
           <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
           <button class="hero-share" id="heroShare" type="button" aria-label="공유하기" title="공유하기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.35 10.75 15.65 6.45"/><path d="M8.35 13.25l7.3 4.3"/></svg>
           </button>
         </div>
+        <div class="georow hero-georow" id="herogeorow">
+          <button class="geobtn" id="geobtn" type="button" aria-pressed="false" aria-label="내 위치에서 가까운 순으로 정렬"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3"/></svg><span class="gtx">내 위치</span></button>
+        </div></div>
       </div>
       <div class="hero-hubrow">
         <a class="hero-hub" id="hubBtn" href="https://seosan-info.github.io/gyeongnam/" aria-label="경남 통합생활정보로 이동">
@@ -1726,14 +1753,8 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
         <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="이름·진료과·지역 검색" aria-label="검색">
         <button class="clear" id="clear" type="button" aria-label="검색어 지우기">×</button>
       </div>
-      <div class="georow">
-        <button class="geobtn" id="geobtn" type="button" aria-pressed="false">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2s6.9-6 6.9-10.9a6.9 6.9 0 1 0-13.8 0C5.1 15.2 12 21.2 12 21.2Z"/><circle cx="12" cy="10" r="2.4"/></svg>
-          <span class="gtx">가까운순</span>
-        </button>
-        <span class="geomsg" id="geomsg" role="status" aria-live="polite"></span>
-      </div>
     </div>
+    <div class="geomsgrow"><span class="geomsg" id="geomsg" role="status" aria-live="polite"></span></div>
     <div class="tabs" id="tabs" role="tablist" aria-label="큰 분류"></div>
   </div>
 </div>
@@ -1801,7 +1822,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
           </div>
         </div>
         <p class="loc-cap"><b>2</b><em>위치</em> 스위치를 <em>파란색</em>으로 켜고 <em>확인</em>을 누르세요.</p>
-        <p class="loc-cap3"><b>3</b>주소창 <em>↻</em>를 눌러 <em>새로고침</em>한 뒤 다시 <em>가까운순</em>을 누르면 끝!</p>
+        <p class="loc-cap3"><b>3</b>주소창 <em>↻</em>를 눌러 <em>새로고침</em>한 뒤 다시 <em>내 위치</em>를 누르면 끝!</p>
       </div>
       <!-- ② 갤럭시 크롬 -->
       <div class="loc-pane" id="locPane1" role="tabpanel" aria-labelledby="locTab1" data-locpane="1">
@@ -1828,7 +1849,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
           </div>
         </div>
         <p class="loc-cap"><b>2</b><em>권한 → 위치</em>를 <em>허용</em>으로 바꾸고 <em>완료</em>를 누르세요.</p>
-        <p class="loc-cap3"><b>3</b><em>새로고침</em>한 뒤 다시 <em>가까운순</em>을 누르면 끝!</p>
+        <p class="loc-cap3"><b>3</b><em>새로고침</em>한 뒤 다시 <em>내 위치</em>를 누르면 끝!</p>
       </div>
       <!-- ③ 아이폰 사파리 -->
       <div class="loc-pane" id="locPane2" role="tabpanel" aria-labelledby="locTab2" data-locpane="2">
@@ -1854,7 +1875,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
           </div>
         </div>
         <p class="loc-cap"><b>2</b><em>웹사이트 설정</em> → <em>위치</em> → <em>허용</em>을 고르세요.</p>
-        <p class="loc-cap3"><b>3</b><em>완료</em>를 누르고 <em>새로고침</em>한 뒤 다시 <em>가까운순</em>을 누르면 끝!</p>
+        <p class="loc-cap3"><b>3</b><em>완료</em>를 누르고 <em>새로고침</em>한 뒤 다시 <em>내 위치</em>를 누르면 끝!</p>
       </div>
       <p class="loc-tip">💡 휴대폰 <b>설정 → 위치(위치 서비스)</b>가 꺼져 있으면 브라우저에서 허용해도 안 돼요. 함께 켜 주세요.</p>
     </div>
@@ -1979,8 +2000,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 #list .card .chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px;min-width:0}
 #list .card .chiprow .chip{margin-top:0;max-width:100%}
 #list .card .chiprow .distb{margin:0;padding:1px 7px;font-size:11px;flex:0 0 auto;cursor:pointer}
-/* 검색줄은 한 줄로 — '가까운순' 버튼은 감추고 거리 칩이 그 일을 한다 */
-.georow{display:none !important}
+/* 검색줄은 한 줄로 — 내 위치 버튼은 히어로로 이동 (2026-12-15) */
 #searchrow .searchbox{flex:1 1 100%;max-width:none}
 #list .card .chiprow .distbtn{border:0;font-family:inherit;cursor:pointer;background:#eef4ef;color:#2f6b4f;font-weight:700}
 #list .card .chiprow .distbtn:active{background:#e2eee6}

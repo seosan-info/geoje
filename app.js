@@ -1068,7 +1068,7 @@ function geoUI(){
   geobtn.setAttribute('aria-pressed', geoState.on ? 'true' : 'false');
   geobtn.disabled = geoState.busy;
   const tx = geobtn.querySelector('.gtx');
-  if (tx) tx.textContent = geoState.busy ? '위치 확인 중…' : (geoState.on ? '정렬 중' : '가까운순');
+  if (tx) tx.textContent = geoState.busy ? '위치 확인 중…' : (geoState.on ? '정렬 중' : '내 위치');
 }
 function geoMsg(t, warn){
   if (!geomsg) return;
@@ -1143,7 +1143,7 @@ function selectTier(id){
     : id === 'kids' ? '나들이·지역·연령 검색'
     : '이름·진료과·지역 검색';
   const gr = document.querySelector('.georow');
-  if (gr) gr.style.display = (id === 'bus' || id === 'events' || id === 'fav' || id === 'hotdeal') ? 'none' : '';
+  /* 내 위치 버튼은 히어로에 늘 보이게 둔다 (2026-12-15) */
   if (geoState.on && (id === 'bus' || id === 'events' || id === 'fav')) geoMsg('', false);
   if (id === 'bus' || id === 'fav'){ state.q = ''; el.q.value = ''; el.searchbox.classList.remove('has-q'); }
   el.searchbox.style.display = (id === 'bus' || id === 'hotdeal') ? 'none' : '';
@@ -3768,26 +3768,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
 
     /* ── 2단계: 두 줄 넘침을 한 번에 재고 버튼을 붙인다 ── */
     function decorate(){
-      /* 검색줄 아래 '가까운순' 줄(.georow)은 완전히 들어낸다.
-         버튼(#geobtn)은 화면 밖 숨김 상자로 옮겨 클릭 리스너·위치 로직은 그대로 살려 둔다. */
-      try{
-        var gr = document.querySelector('.georow');
-        if (gr){
-          var gb = document.getElementById('geobtn');
-          if (gb){
-            var holder = document.getElementById('geoholder');
-            if (!holder){
-              holder = document.createElement('div');
-              holder.id = 'geoholder';
-              holder.style.cssText = 'position:absolute;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
-              holder.setAttribute('aria-hidden', 'true');
-              document.body.appendChild(holder);
-            }
-            holder.appendChild(gb);
-          }
-          if (gr.parentNode) gr.parentNode.removeChild(gr);
-        }
-      }catch(e){}
+
       var list = document.getElementById('list');
       if (!list) return;
       var cards = list.querySelectorAll('article.card'), pending = [], i, p;
