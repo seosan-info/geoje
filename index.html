@@ -1649,17 +1649,16 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 }
 
 
-/* ── 내 위치 버튼 — 히어로 카드 오른쪽 '홈 화면 추가' 바로 아래 (2026-12-15) ── */
-.hero-titlerow .hero-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:0 0 auto;min-width:0}
-.hero-side .hero-acts{align-items:stretch;justify-content:flex-end}
-.hero-georow{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0;flex-wrap:wrap;max-width:100%}
-#geobtn{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border-radius:999px;
+/* ── 내 위치 버튼 — 히어로 아래 줄, ☆(즐겨찾기) 바로 왼쪽 (2026-12-15) ── */
+.hero-hubrow .favline{display:flex;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.georow.hero-georow{display:flex;align-items:center;margin:0;flex:0 0 auto}
+#geobtn{display:inline-flex;align-items:center;gap:5px;height:25px;padding:0 10px;border-radius:999px;
   border:1px solid rgba(255,255,255,.46);background:rgba(255,255,255,.16);color:#fff;
-  font:inherit;font-size:12.2px;font-weight:750;letter-spacing:-.01em;line-height:1;white-space:nowrap;cursor:pointer;
+  font:inherit;font-size:11.8px;font-weight:750;letter-spacing:-.01em;line-height:1;white-space:nowrap;cursor:pointer;
   box-shadow:0 6px 18px rgba(0,0,0,.16);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
-#geobtn svg{width:14px;height:14px;flex:0 0 auto}
-@media(hover:hover){#geobtn:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.64);transform:translateY(-1px)}}
+#geobtn svg{width:13px;height:13px;flex:0 0 auto}
+@media(hover:hover){#geobtn:hover{background:rgba(255,255,255,.26);border-color:rgba(255,255,255,.64)}}
 #geobtn[aria-pressed="true"]{background:#fff6d9;border-color:#e8c65f;color:#8a6410;
   box-shadow:0 0 0 3px rgba(232,198,95,.22),0 6px 18px rgba(0,0,0,.16)}
 #geobtn[aria-pressed="true"] svg{color:#a8811a}
@@ -1668,9 +1667,12 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 .geomsgrow{display:block}
 .geomsgrow .geomsg{display:block;margin:6px 0 0}
 .geomsgrow .geomsg:empty{display:none}
-@media(max-width:400px){
-  #geobtn{height:28px;padding:0 10px;font-size:11.4px;gap:4px}
-  #geobtn svg{width:13px;height:13px}
+@media(min-width:861px){
+  #geobtn{height:26px;padding:0 11px;font-size:12.4px}
+  #geobtn svg{width:14px;height:14px}
+}
+@media(max-width:380px){
+  #geobtn{font-size:11px;padding:0 8px;gap:4px}
 }
 </style>
 <script id="evfold-js">
@@ -1711,22 +1713,22 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
     <div class="hero-card">
       <div class="hero-titlerow">
         <h1><span class="mark">거제 생활정보</span></h1>
-        <div class="hero-side"><div class="hero-acts">
+        <div class="hero-acts">
           <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
           <button class="hero-share" id="heroShare" type="button" aria-label="공유하기" title="공유하기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.35 10.75 15.65 6.45"/><path d="M8.35 13.25l7.3 4.3"/></svg>
           </button>
         </div>
-        <div class="georow hero-georow" id="herogeorow">
-          <button class="geobtn" id="geobtn" type="button" aria-pressed="false" aria-label="내 위치에서 가까운 순으로 정렬"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3"/></svg><span class="gtx">내 위치</span></button>
-        </div></div>
       </div>
       <div class="hero-hubrow">
         <a class="hero-hub" id="hubBtn" href="https://seosan-info.github.io/gyeongnam/" aria-label="경남 통합생활정보로 이동">
           <span class="hb-ic" aria-hidden="true">🏠</span><span class="hb-tx">경남 통합생활정보</span><span class="hb-ar" aria-hidden="true">→</span>
         </a>
         <div class="favwrap">
-          <button class="favstar" id="favstar" type="button" aria-pressed="false" aria-label="즐겨찾기 보기"><span class="fs-ic" aria-hidden="true">☆</span><span class="fs-n" id="favstarn">0</span></button>
+          <div class="favline">
+            <div class="georow hero-georow" id="herogeorow"><button class="geobtn" id="geobtn" type="button" aria-pressed="false" aria-label="내 위치에서 가까운 순으로 정렬"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M12 2.2v3M12 18.8v3M2.2 12h3M18.8 12h3"/></svg><span class="gtx">내 위치</span></button></div>
+            <button class="favstar" id="favstar" type="button" aria-pressed="false" aria-label="즐겨찾기 보기"><span class="fs-ic" aria-hidden="true">☆</span><span class="fs-n" id="favstarn">0</span></button>
+          </div>
           <span class="hupd">최종 업데이트 2026.12.14</span>
         </div>
       </div>
