@@ -731,7 +731,7 @@ function dealCard(b){
   const evs = b.events.length
     ? `<ul class="evlist">${b.events.map((e, i) => `<li${i === 0 ? ' class="top"' : ''}>
         <div class="evhead"><span class="evt">${e.t}</span>${e.hk ? `<span class="hb">${e.hk}</span>` : ''}</div>
-        <span class="evw">${e.w}</span>
+        <span class="evw">${e.w}</span><span class="evtg" role="button" tabindex="0" aria-expanded="false">자세히 ▾</span>
         <p class="evd">${e.d}</p>
         <div class="evfoot">${i === 0 ? '<span class="evbest">체감 혜택 최대</span>' : ''}<span class="evsrc">${e.s}</span>
           <a class="evgo" href="${e.u}" target="_blank" rel="noopener">공식 안내${svg('link')}</a></div>
@@ -1774,7 +1774,7 @@ updateFavButtons();
    · TAGO(국가대중교통정보센터) 자료를 Worker 프록시(?path=)로 받아 브라우저에서 계산한다.
    · 가까운 정류장 두 곳(같은 이름 = 상행·하행)을 고르고, 각 방면으로 지금 오는
      버스 TOP 3 를 BIS 도착정보 → 실시간 GPS 위치 순으로 채운다.
-   · 정류장·노선 정류장 목록은 브라우저에 캐시하고, 15초마다 자동 갱신한다. */
+   · 정류장·노선 정류장 목록은 브라우저에 캐시하고, 30초마다 자동 갱신한다. */
 const NSTOP = {
   api: 'https://seosan-bus.aitalk-private.workers.dev/?path=',
   key: 'geoje_nearstop',
@@ -2137,7 +2137,7 @@ function nsShell(){
   return '<section class="nstop" id="nstop" aria-labelledby="nstopT">'
     + '<p class="nstop-live" id="nstopLive"><i class="live-dot" aria-hidden="true"></i><b>실시간</b> '
     + '<span id="nstopLiveTxt">내 위치로 가까운 정류장을 찾아보세요</span>'
-    + '<span class="nstop-cd" aria-hidden="true">·</span><span class="nstop-cd">15초 자동 갱신</span></p>'
+    + '<span class="nstop-cd" aria-hidden="true">·</span><span class="nstop-cd">30초 자동 갱신</span></p>'
     + '<div class="nstop-h"><h2 id="nstopT"><span aria-hidden="true">📍</span>내 위치 가까운 버스정류장'
     + '<span class="nstop-top">상행·하행 TOP 3</span></h2>'
     + '<div class="nstop-tools"><button class="nstop-rf" type="button" id="nstopRf">📍 내 위치로 찾기</button></div></div>'
@@ -2253,6 +2253,10 @@ function nstopPaint(){
   else if (any) nsBar(gpsOnly ? 'GPS 위치로 계산한 도착 순서' : '도착정보 연동 중', false);
   else if (loading) nsBar('도착정보 확인 중…', true);
   else nsBar('도착정보 없음 · 노선만 표시', true);
+  if (typeof NSF !== 'undefined' && NSF.staleT && Date.now() - NSF.staleT < 180000){
+    const _sb = document.getElementById('nstopLiveTxt');
+    if (_sb && _sb.textContent.indexOf('일시 지연') < 0) _sb.textContent += ' · 직전 정상 정보(일시 지연)';
+  }
 }
 /* 내 위치 → 가까운 정류장 묶음(같은 이름 = 상행·하행) */
 function nstopNearby(lat, lng, silent, note){
@@ -2453,6 +2457,7 @@ function nsFastNode(nodeId, extra){
     return new Promise(res => setTimeout(res, 400)).then(one);
   }).then(j => {
     if (!j || j.ok !== true) throw new Error('fastest');
+    if (j.stale) NSF.staleT = Date.now();   /* Worker v3.4: 캐시 만료 시 직전 정상 정보(stale) */
     const part = (j.parts && j.parts[0]) || { nodeId:nodeId, arvl:(j.arvl || []), buses:(j.buses || []), totalRoutes:0 };
     if (!(extra && extra.offset)){
       /* 다음 노선 묶음 위치 — nsFastMore 가 이어받아 병합한다 */
@@ -2658,7 +2663,13 @@ function nsStopTop3(nodeId){
 /* 정류장 카드 — ① 캐시/노선 목록으로 0ms 선표시 → ② 실시간 도착이 오면 카드만 교체 */
 function nstopLoad(silent){
   const g = NSTOP.groups[NSTOP.gi];
-  if (!g || NSTOP.busy) return;
+  /* 새 정류장을 클릭하면 이전에 진행 중이던 조회는 버리고 방금 클릭한 정류장을 즉시 조회한다 */
+  var _q = NSTOP.gi + '|' + (g.name || '') + '|' + ((g.nodes && g.nodes[0] && g.nodes[0].id) || '');
+  if (NSTOP.busy && NSTOP.busyQ !== _q){ NSTOP.gen++; NSTOP.busy = false; }
+  if (NSTOP.busy){ setTimeout(function(){ if (!NSTOP.busy) nstopLoad(silent); }, 300); return; }
+  NSTOP.busyQ = _q;
+  NSTOP.reqId = (NSTOP.reqId || 0) + 1;
+  var _req = NSTOP.reqId;
   NSTOP.busy = true;
   const nodes = g.nodes.slice(0, 2);
   if (!silent || !NSTOP.dirs.length){
@@ -2672,6 +2683,7 @@ function nstopLoad(silent){
   nsFastBoard(nodes).then(map => nodes.map(n => map[n.id] || null))
     .catch(() => Promise.all(nodes.map(n => { try { return nsStopTop3(n.id); } catch(e) { return Promise.resolve(null); } })))
     .then(list => {
+    if (_req !== NSTOP.reqId) return;   /* 다른 정류장을 눌러 버려진 응답 */
     NSTOP.dirs = nodes.map((n, i) => ({ node:n, res:list[i] || { items:[], routes:[], dirLabel:'', count:0 } }));
     nodes.forEach((n, i) => { if (list[i]) nsTopSave(n.id, list[i]); });
     NSTOP.at = nsClock();
@@ -2679,7 +2691,7 @@ function nstopLoad(silent){
     nstopPaint();
     nsFastMore(nodes);
     nsPrefetchMeta(g);
-  }).catch(() => { NSTOP.busy = false; NSTOP.at = nsClock(); nstopPaint(); });
+  }).catch(() => { if (_req !== NSTOP.reqId) return; NSTOP.busy = false; NSTOP.at = nsClock(); nstopPaint(); });
 }
 
 function nstopPick(i){
@@ -2768,7 +2780,7 @@ function nstopStart(){
     if (!document.getElementById('nstop')){ nstopStop(); return; }
     if (!NSTOP.groups.length) return;
     nstopLoad(true);
-  }, 15000);
+  }, 30000);
 }
 function nstopStop(){ if (NSTOP.timer){ clearInterval(NSTOP.timer); NSTOP.timer = null; } }
 /* 아직 정류장 목록이 없어도 카드 틀을 곧바로 그린다 — '확인 중' 상태로 두고 실시간이 오면 교체 */
@@ -3117,7 +3129,7 @@ function ensureMap(){
   setTimeout(() => { if (_map) _map.invalidateSize(); }, 120);
   return _map;
 }
-/* ── 노선도 모달: TAGO 실시간 버스 위치 (15초 자동 갱신) ───────────── */
+/* ── 노선도 모달: TAGO 실시간 버스 위치 (30초 자동 갱신) ───────────── */
 const RLOC = { api: 'https://seosan-bus.aitalk-private.workers.dev/?action=loc&routeNo=',
   path: 'https://seosan-bus.aitalk-private.workers.dev/?path=',
   timer: null, seq: 0, no: null, layer: null, droute: null, dynKey: null, viewKey: null, stops: {} };
@@ -3246,7 +3258,7 @@ function rlRender(items, byId){
   const n = items.length;
   if (n){
     const d = new Date(Date.now() + 9 * 3600 * 1000);
-    rlStatus('live', '<b>실시간 운행 버스 ' + n + '대</b> 위치 표시 중 <span style="color:#41806a">· 15초마다 자동 갱신</span>',
+    rlStatus('live', '<b>실시간 운행 버스 ' + n + '대</b> 위치 표시 중 <span style="color:#41806a">· 30초마다 자동 갱신</span>',
       nsPad(d.getUTCHours()) + ':' + nsPad(d.getUTCMinutes()));
     rlDraw(items, byId);
   } else {
@@ -3291,7 +3303,7 @@ function rlStart(no){
     if (!RM.on || RM.no !== RLOC.no){ rlStop(); return; }
     if (document.hidden) return;
     rlLoad(RLOC.no);
-  }, 15000);
+  }, 30000);
 }
 
 function bmClose(fromHistory){

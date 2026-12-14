@@ -1555,6 +1555,42 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 }
 :root{--dock-h:41px}
 </style>
+<!-- evfold v1 -->
+<style id="evfold-css">
+/* 내주변할인 — 기본은 메인 할인정보(제목·혜택·기간+토글)만 보이고, 누르면 설명·하단이 열린다 */
+.evlist li{cursor:pointer}
+.evlist li:not(.ev-open) .evd,.evlist li:not(.ev-open) .evfoot{display:none}
+.evlist li .evtg{display:inline-flex;align-items:center;gap:2px;margin-top:4px;margin-left:6px;padding:1px 7px;
+  border-radius:6px;background:#fff;border:1px solid var(--line2,#dfe5da);color:var(--ink2,#4a5347);
+  font-size:11.4px;font-weight:750;letter-spacing:-.01em;cursor:pointer;vertical-align:top;user-select:none}
+.evlist li .evtg:hover{border-color:var(--green-d,#1f6b3a)}
+.evlist li.ev-open .evtg{background:var(--green-s,#e8f3e6);border-color:var(--green-d,#1f6b3a);color:var(--green-d,#1f6b3a)}
+.evlist li .evtg:focus-visible{outline:2px solid var(--green-d,#1f6b3a);outline-offset:2px}
+.evlist .evhead{flex-wrap:nowrap}
+.evlist .evhead .hb{flex:0 0 auto}
+</style>
+<script id="evfold-js">
+(function(){
+  if (window.__evfold) return; window.__evfold = 1;
+  function flip(li, tg){
+    if (!li) return;
+    var open = !li.classList.contains('ev-open');
+    li.classList.toggle('ev-open', open);
+    if (tg){ tg.textContent = open ? '접기 ▴' : '자세히 ▾'; tg.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  }
+  document.addEventListener('click', function(ev){
+    var t = ev.target; if (!t || !t.closest) return;
+    var li = t.closest('.evlist li'); if (!li) return;
+    if (t.closest('a,button,input,select,textarea,label')) return;   /* 공식 안내 링크는 그대로 새 창 이동 */
+    flip(li, li.querySelector('.evtg'));
+  }, false);
+  document.addEventListener('keydown', function(ev){
+    var t = ev.target; if (!t || !t.classList || !t.classList.contains('evtg')) return;
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault(); flip(t.closest('.evlist li'), t);
+  }, false);
+})();
+</script>
 </head>
 <body>
 
