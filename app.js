@@ -1803,6 +1803,70 @@ const NS_HUBS = [
   { t:'능포', ns:['능포동주민센터','능포종점'] },
   { t:'아주', ns:['아주농협','아주동주민센터'] }
 ];
+/* ══ 🧭 정류장 방면 이름 — 같은 이름 정류장(양방향·인접 승강장) 구분 ═══════
+   · TAGO 정류장 목록·도착정보에는 방면(상행/하행) 필드가 없다. 정류장 자체는
+     이름·번호·좌표뿐이라, 같은 이름 카드가 2~3장 뜨면 어느 쪽인지 알 수 없었다.
+   · 그래서 이미 배포한 정적 `routes.json`(노선별 경유 정류장 순서)에서 ‘이 정류장
+     다음 정류장’을 세어 가장 많이 가는 곳을 `○○ 방면`으로 쓴다. 다음 정류장이
+     없는 종점 승강장은 `○○에서 도착`. 서버·API 호출 없이 정적 파일 1회로 끝난다. */
+const NSD = { map:null, p:null };
+function nsDirBuild(routes){
+  const acc = {}, out = {};
+  const add = (code, kind, nm) => {
+    const k = String(code == null ? '' : code);
+    if (!k) return;
+    const e = acc[k] || (acc[k] = { n:{}, p:{}, own:'' });
+    if (kind === 'own'){ if (nm) e.own = nm; return; }
+    if (nm) e[kind][nm] = (e[kind][nm] || 0) + 1;
+  };
+  (routes || []).forEach(r => (r && r.cs || []).forEach(c => {
+    const st = (c && c.stops) || [];
+    for (let i = 0; i < st.length; i++){
+      const s = st[i] || [];
+      add(s[1], 'own', String(s[0] || '').trim());
+      if (st[i + 1]) add(s[1], 'n', String(st[i + 1][0] || '').trim());
+      if (i > 0) add(s[1], 'p', String(st[i - 1][0] || '').trim());
+    }
+  }));
+  const pick = (o, own, max) => {
+    const list = Object.keys(o).filter(nm => nm && nm !== own).sort((a, b) => o[b] - o[a]);
+    if (!list.length) return [];
+    const names = [list[0]];
+    if (max > 1 && list[1] && o[list[1]] * 2 >= o[list[0]] && (list[0] + '·' + list[1]).length <= 11) names.push(list[1]);
+    return names.slice(0, max);
+  };
+  Object.keys(acc).forEach(k => {
+    const e = acc[k];
+    const nx = pick(e.n, e.own, 2), pv = pick(e.p, e.own, 1);
+    if (nx.length) out[k] = nx.join('·') + ' 방면';
+    else if (pv.length) out[k] = pv[0] + '에서 도착';
+  });
+  /* 지역마다 정류장 코드 형식이 다르다(TAGO nodeid `KYB328010670` · nodeno `3280670`
+     · 부산 `BSB518400000`). 숫자만 남긴 별칭을 함께 두어 둘 다로 찾히게 한다. */
+  Object.keys(out).forEach(k => {
+    const dg = k.replace(/[^0-9]/g, '');
+    if (dg && dg !== k && !out[dg]) out[dg] = out[k];
+  });
+  return out;
+}
+function nsDirOf(node){
+  const m = NSD.map;
+  if (!m || !node) return '';
+  const id = String(node.id == null ? '' : node.id), no = String(node.no == null ? '' : node.no);
+  return m[id] || m[no] || m[id.replace(/[^0-9]/g, '')] || m[no.replace(/[^0-9]/g, '')] || '';
+}
+/* 정적 routes.json 1회 로드 → 방면 이름표를 만들고 카드만 다시 그린다 (실시간 조회는 그대로) */
+function nsDirLoad(){
+  if (NSD.map || NSD.p) return NSD.p;
+  const load = () => (typeof loadRoutes === 'function') ? loadRoutes()
+    : fetch('./routes.json', { cache:'force-cache' }).then(r => r.json());
+  NSD.p = load().then(d => {
+    NSD.map = nsDirBuild(d && d.routes);
+    if (Object.keys(NSD.map).length && typeof nstopPaint === 'function' && document.getElementById('nstopBody')) nstopPaint();
+    return NSD.map;
+  }).catch(() => { NSD.map = {}; });
+  return NSD.p;
+}
 const nsEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const nsPad = n => (n < 10 ? '0' : '') + n;
 function nsClock(){ const d = new Date(Date.now() + 9 * 3600 * 1000); return nsPad(d.getUTCHours()) + ':' + nsPad(d.getUTCMinutes()); }
@@ -1862,8 +1926,16 @@ function nsStops(){
   } catch(e){}
   const one = (pg, tryN) => nsItems('BusSttnInfoInqireService/getSttnNoList', { cityCode:NS_CITY, numOfRows:1000, pageNo:pg })
     .catch(e => (tryN > 1 ? new Promise(r => setTimeout(r, 700)).then(() => one(pg, tryN - 1)) : Promise.reject(e)));
-  return Promise.all([one(1, 2), one(2, 2).catch(() => [])]).then(parts => {
-    const v = parts[0].concat(parts[1]).map(s => ({
+  /* 정류장이 2,000곳을 넘는 시(부산 8,404 · 광주 4,397 · 대구 4,261 · 제주 4,340 등)는
+     두 페이지만 받으면 뒤쪽 정류장이 목록에 없어 거점 칩·이름 검색이 안 잡힌다.
+     첫 장이 꽉 찼으면 다음 장을 이어 받아 전체를 모은다(최대 12장=12,000곳, 12시간 캐시). */
+  const grab = (pg, acc) => one(pg, 2).catch(() => []).then(list => {
+    if (!list.length) return acc;
+    const next = acc.concat(list);
+    return (list.length >= 1000 && pg < 12) ? grab(pg + 1, next) : next;
+  });
+  return one(1, 2).then(first => (first.length ? grab(2, first) : first)).then(parts => {
+    const v = parts.map(s => ({
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
@@ -2004,15 +2076,53 @@ function nsSearchClose(){
   const q = document.getElementById('nstopQ');
   if (q) q.setAttribute('aria-expanded', 'false');
 }
+/* ══ 🧭 거점 이름 해석 — NS_HUBS 이름이 TAGO 정류장 이름과 조금 달라도 찾는다 ═══
+   · 광양 '광양시청' = TAGO '광양시청 앞'·'광양시청 건너', 청주 '오송역' = '오송역5'처럼
+     승강장 표기가 조금씩 달라 이름이 어긋나면 칩을 눌러도 아무 일이 없었다.
+   · 정확 일치 → 공백·괄호만 다른 이름 → 이름이 검색어로 시작 → 검색어가 이름에 포함
+     순으로 본다. 앞 단계에서 하나라도 찾으면 뒤 단계는 보지 않는다. */
+const nsFlatNm = s => String(s == null ? '' : s).replace(/[\s\(\)\[\]·.,\-]/g, '');
+function nsHubNames(all, hub){
+  const qs = ((hub && hub.ns && hub.ns.length ? hub.ns : [(hub && hub.t) || ''])).filter(Boolean);
+  const take = arr => Object.keys(arr.reduce((o, nm) => (o[nm] = 1, o), {}))
+    .sort((a, b) => a.length - b.length || (a < b ? -1 : 1)).slice(0, 3);
+  /* 1) 이름이 그대로 있는 경우 */
+  const exact = {}, flat = {};
+  all.forEach(s => {
+    const f = nsFlatNm(s.nm);
+    (flat[f] = flat[f] || {})[s.nm] = 1;
+  });
+  qs.forEach(q => { if (flat[nsFlatNm(q)]) Object.keys(flat[nsFlatNm(q)]).forEach(nm => { if (nm === q) exact[nm] = 1; }); });
+  if (Object.keys(exact).length) return Object.keys(exact);
+  /* 2) 공백·괄호만 다른 경우 */
+  const same = {};
+  qs.forEach(q => Object.keys(flat[nsFlatNm(q)] || {}).forEach(nm => { same[nm] = 1; }));
+  if (Object.keys(same).length) return take(same);
+  /* 3) 이름이 검색어로 시작 / 4) 검색어가 이름에 포함 */
+  const pref = [], part = [];
+  qs.forEach(q => {
+    const f = nsFlatNm(q);
+    if (f.length < 2) return;
+    all.forEach(s => {
+      const nf = nsFlatNm(s.nm);
+      if (nf.indexOf(f) === 0) pref.push(s.nm);
+      else if (nf.indexOf(f) > 0) part.push(s.nm);
+    });
+  });
+  if (pref.length) return take(pref);
+  if (part.length) return take(part);
+  return [];
+}
 function nsHubPick(i){
   const hub = NS_HUBS[i];
   if (!hub) return;
   const go = all => {
     NSTOP.all = all;
+    const hubN = nsHubNames(all, hub);
     let first = null;
-    for (const nm of hub.ns){ first = all.filter(s => s.nm === nm)[0]; if (first) break; }
+    for (const nm of hubN){ first = all.filter(s => s.nm === nm)[0]; if (first) break; }
     if (!first){ nsBar('거점 정류장을 찾지 못했습니다', true); return; }
-    nsPickStop({ nm:first.nm, id:first.id, label:hub.t, hub:hub, lat:first.lat, lng:first.lng, no:first.no });
+    nsPickStop({ nm:first.nm, id:first.id, label:hub.t, hub: (typeof hubN !== 'undefined' ? { t:hub.t, ns:hubN } : hub), lat:first.lat, lng:first.lng, no:first.no });
   };
   if (NSTOP.all && NSTOP.all.length) return go(NSTOP.all);
   nsBar('‘' + hub.t + '’ 정류장을 찾는 중…', true);
@@ -2199,7 +2309,7 @@ function nsCard(d, g){
     ? (hasBis ? '<span class="nbadge live"><i class="live-dot" aria-hidden="true"></i>실시간</span>' : '<span class="nbadge gps">실시간 GPS</span>')
     : (res && res.loading ? '<span class="nbadge wait"><i class="live-dot" aria-hidden="true"></i>확인 중</span>'
       : '<span class="nbadge none">도착정보 없음</span>');
-  const dir = (res && res.dirLabel) || '';
+  const dir = (res && res.dirLabel) || nsDirOf(d.node) || '';
   const names = [];
   routes.forEach(r => { if (r.no && names.indexOf(r.no) < 0) names.push(r.no); });
   const foot = names.length
@@ -2215,11 +2325,13 @@ function nsCard(d, g){
     + '" data-no="' + nsEsc((d.node && d.node.no) || '') + '" data-lat="' + (d.node && d.node.lat != null ? d.node.lat : '')
     + '" data-lng="' + (d.node && d.node.lng != null ? d.node.lng : '') + '" title="정류장 위치 보기">'
     + nsEsc((d.node && d.node.nm) || g.name) + (d.node && d.node.no ? '<i>No. ' + nsEsc(d.node.no) + '</i>' : '') + '</button>'
-    + (dir ? '<span class="ndir-dir">' + nsEsc(dir) + '</span>' : '') + badge + '</header>'
+    + badge + '</header>'
+    + (dir ? '<p class="ndir-line"><span class="ndir-dir">' + nsEsc(dir) + '</span></p>' : '')
     + body + foot + '</article>';
 }
 function nstopPaint(){
   const box = document.getElementById('nstopBody');
+  try { nsDirLoad(); } catch(e){}
   const g = NSTOP.groups[NSTOP.gi];
   if (!box || !g) return;
   let note = '';
