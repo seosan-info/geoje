@@ -102,7 +102,7 @@ const TIERS = [
           ['cafe','카페·빵·간식'],['chicken','버거·치킨·피자'],['mart','마트']] },
   { id:'bus',     label:'🚌 버스노선표',   sm:'🚌 버스노선표',   icon:'bus',
     subs:[['city','시내버스'],['inter','시외·고속·공항']] },
-  { id:'hotdeal', label:'실시간핫딜', sm:'실시간핫딜',  icon:'fire', hot:true, subs:[] }
+  { id:'hotdeal', label:'🎁 무료퀴즈', sm:'🎁 무료퀴즈',  icon:'fire', hot:true, subs:[] }
 ];
 /* ⭐ 즐겨찾기는 3×3 9번째 칸에서 검색창 옆 작은 별 버튼으로 이동(2026-12-09 파일럿).
    탭 목록에는 없지만 state.tier='fav' 화면은 그대로 쓴다. */
@@ -1651,7 +1651,8 @@ function hdPaint(){
   el.count.innerHTML = `<span class="where">🔥 실시간핫딜</span> <b>${HD_ITEMS ? Math.min(n, HD_SHOW) : '·'}</b>개 상품`;
   if (n){
     const head = `<div class="hd-head"><div class="hd-head-t">🛒 오늘의 쿠팡 최저가</div>`
-      + `<a class="hd-head-more" href="${hdHome()}" target="_blank" rel="noopener noreferrer">전체 ${HD_TOTAL || n}개 보기 →</a></div>`;
+      + `<a class="hd-head-quiz" href="https://seosan-info.github.io/free-quiz/" aria-label="오늘의 무료 공짜 퀴즈·응모 보기">🎁 무료퀴즈 →</a>`
+      + `<a class="hd-head-more" href="${hdHome()}" target="_blank" rel="noopener noreferrer">전체 ${HD_TOTAL || n}개<span class="hd-more-b"> 보기</span> →</a></div>`;
     el.list.innerHTML = `<div class="hd-box">${head}${hdNote()}<div class="hd-list">${HD_ITEMS.slice(0, HD_SHOW).map(hdCard).join('')}</div></div>` + hdTail();
     return;
   }
