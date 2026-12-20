@@ -804,13 +804,13 @@ const BANDS = [['am','오전','12시 전'],['pm','오후','12시 ~ 18시'],['ev'
 const bandOf = t => { const h = parseInt(String(t).slice(0, 2), 10); return h < 12 ? 'am' : (h < 18 ? 'pm' : 'ev'); };
 const ROUTE_SET = new Set(ROUTE_NOS);
 const routeKey = no => String(no || '').replace(/[^0-9]/g, '');
-/* 카카오맵 버스: 거제 시내버스 실시간 위치(노선별 도착·차량 위치) */
-const kakaoBusUrl = no => 'https://map.kakao.com/?map_type=TYPE_MAP&mode=bus&urlLevel=10&q=' + encodeURIComponent('거제 ' + no + '번버스');
+/* 네이버지도 버스: 거제 시내버스 실시간 위치(노선별 도착·차량 위치) */
+const naverBusUrl = no => 'https://map.naver.com/p/search/' + encodeURIComponent('거제 ' + no + '번 버스');
 function liveBtn(no, cls){
   const k = routeKey(no);
   if (!k) return '';
-  const tip = k + '번 버스 실시간 위치 — 카카오맵에서 지금 어디 있는지 확인';
-  return `<a class="${cls || 'rtbtn'} live" href="${kakaoBusUrl(k)}" target="_blank" rel="noopener" title="${tip}" aria-label="${tip}">실시간 위치</a>`;
+  const tip = k + '번 버스 실시간 위치 — 네이버지도에서 지금 어디 있는지 확인';
+  return `<a class="${cls || 'rtbtn'} live" href="${naverBusUrl(k)}" target="_blank" rel="noopener" title="${tip}" aria-label="${tip}">실시간 위치</a>`;
 }
 
 function routeBtn(no){
@@ -874,7 +874,7 @@ function cityRouteRow(r){
     + '<button type="button" class="sn rlink" data-route="' + termEsc(no) + '" title="' + termEsc(no) + '번 노선 정류장 지도·실시간 버스 위치" aria-label="' + termEsc(no) + '번 노선도 보기"><b>' + termEsc(no) + '</b></button>'
     + '<div class="rtmeta"><span class="rtdir">' + (dir || termEsc(r.tp || '시내버스')) + '</span>'
     + (span ? '<span class="rtspan">' + span + '</span>' : '') + '</div>'
-    + '<a class="rtbtn live" href="' + kakaoBusUrl(no) + '" target="_blank" rel="noopener">실시간</a>'
+    + '<a class="rtbtn live" href="' + naverBusUrl(no) + '" target="_blank" rel="noopener">실시간</a>'
     + '</div>';
 }
 function cityCard(){
@@ -3061,16 +3061,54 @@ try{ statView(); }catch(e){}
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(measure).catch(function(){});
 })();
 
+/* ── NAVER Maps API v3 (NCP Maps, Dynamic Map) 공통 도우미 ───────────── */
+function nvReady(){ return !!(window.naver && window.naver.maps); }
+function nvLatLng(lat, lng){ return new window.naver.maps.LatLng(Number(lat), Number(lng)); }
+function nvSize(w, h){ return new window.naver.maps.Size(w, h); }
+function nvPoint(x, y){ return new window.naver.maps.Point(x, y); }
+function nvDrop(list){
+  (list || []).forEach(o => { try { if (o && typeof o.setMap === 'function') o.setMap(null); } catch(e){} });
+}
+function nvBounds(pts){
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity;
+  (pts || []).forEach(p => {
+    const la = Number(p && p[0]), ln = Number(p && p[1]);
+    if (!isFinite(la) || !isFinite(ln)) return;
+    if (la < s) s = la; if (la > n) n = la;
+    if (ln < w) w = ln; if (ln > e) e = ln;
+  });
+  if (!isFinite(s) || !isFinite(w)) return null;
+  if (s === n){ s -= 0.0004; n += 0.0004; }
+  if (w === e){ w -= 0.0004; e += 0.0004; }
+  return new window.naver.maps.LatLngBounds(nvLatLng(s, w), nvLatLng(n, e));
+}
+function nvFit(map, pts, opts){
+  const b = nvBounds(pts);
+  if (!b || !map || typeof map.fitBounds !== 'function') return;
+  const o = Object.assign({ top:24, right:24, bottom:24, left:24 }, opts || {});
+  map.fitBounds(b, o);
+}
+function nvOpenInfo(holder, map, anchor, html, maxWidth){
+  if (!holder || !map || !nvReady()) return;
+  try {
+    const nmaps = window.naver.maps;
+    if (!holder.info){
+      holder.info = new nmaps.InfoWindow({ content:'', maxWidth: maxWidth || 250, borderWidth:0, backgroundColor:'#fff' });
+    }
+    if (typeof holder.info.close === 'function') holder.info.close();
+    if (typeof holder.info.setContent === 'function') holder.info.setContent(html);
+    holder.info.open(map, anchor);
+  } catch(e){}
+}
+
 /* ── 정류장 위치 보기 (정류장 이름 클릭 → 지도 핀) ─────────────── */
-const SM = { map:null, mark:null, on:false };
+const SM = { map:null, mark:null, info:null, on:false };
 let _smHistClosing = false;
 const smEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function smLeaflet(){
-  return new Promise((resolve, reject) => {
-    if (window.L) return resolve(window.L);
-    if (typeof loadLeaflet === 'function'){ try { return Promise.resolve(loadLeaflet()).then(resolve).catch(reject); } catch(e){} }
-    reject(new Error('no leaflet'));
-  });
+function smMapMsg(html){
+  const el = document.getElementById('smmapMsg'), cv = document.getElementById('smmapCanvas');
+  if (el){ if (html){ el.innerHTML = html; el.hidden = false; } else { el.innerHTML = ''; el.hidden = true; } }
+  if (cv) cv.style.visibility = html ? 'hidden' : '';
 }
 function smOpen(name, no, lat, lng){
   const m = document.getElementById('smodal');
@@ -3090,29 +3128,50 @@ function smOpen(name, no, lat, lng){
       + '<a class="naver" href="https://map.naver.com/p/search/' + encodeURIComponent(nm + ' 정류장') + '" target="_blank" rel="noopener">네이버지도</a>'
     : '<a class="kakao" href="https://map.kakao.com/?q=' + encodeURIComponent(nm) + '" target="_blank" rel="noopener">카카오맵에서 찾기</a>'
       + '<a class="naver" href="https://map.naver.com/p/search/' + encodeURIComponent(nm) + '" target="_blank" rel="noopener">네이버지도에서 찾기</a>';
-  const box = document.getElementById('smmap');
-  if (box) box.innerHTML = '';
   m.hidden = false;
   document.body.classList.add('lock');
   SM.on = true;
-  if (!ok){ if (box) box.innerHTML = '<p class="sm-mapmsg">좌표를 확인하지 못했습니다.</p>'; }
-  else smLeaflet().then(L => {
-    const b2 = document.getElementById('smmap');
-    if (!L || !b2) return;
-    if (!SM.map){
-      SM.map = L.map(b2, { scrollWheelZoom:false, zoomSnap:0.5, minZoom:6, maxZoom:19 });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19,
-        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자' }).addTo(SM.map);
+  if (SM.info){ try { SM.info.close(); } catch(e){} }
+  if (SM.mark){ try { SM.mark.setMap(null); } catch(e){} SM.mark = null; }
+  if (!ok){
+    smMapMsg('좌표를 확인하지 못했습니다.');
+  } else if (!nvReady()){
+    smMapMsg('지도(네이버 지도)를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 아래 지도 앱 링크로 위치를 확인해 주세요.');
+  } else {
+    smMapMsg(null);
+    try {
+      const nmaps = window.naver.maps;
+      if (!SM.map){
+        SM.map = new nmaps.Map(document.getElementById('smmapCanvas'), {
+          center: nvLatLng(la, ln), zoom: 17, minZoom: 6, maxZoom: 19, scrollWheel: false,
+          zoomControl: true, zoomControlOptions: { position: (nmaps.Position && nmaps.Position.RIGHT_TOP != null) ? nmaps.Position.RIGHT_TOP : 7 }
+        });
+      } else {
+        if (typeof SM.map.setCenter === 'function') SM.map.setCenter(nvLatLng(la, ln));
+        if (typeof SM.map.setZoom === 'function') SM.map.setZoom(17);
+        if (nmaps.Event && nmaps.Event.trigger) nmaps.Event.trigger(SM.map, 'resize');
+      }
+      SM.mark = new nmaps.Marker({
+        map: SM.map, position: nvLatLng(la, ln), zIndex: 100, title: nm,
+        icon: { content: '<span class="smpin"></span>', size: nvSize(22, 22), anchor: nvPoint(11, 11) }
+      });
+      nvOpenInfo(SM, SM.map, SM.mark,
+        '<div class="bpop"><b>' + smEsc(nm) + '</b>' + (no ? '<span class="bpc">No. ' + smEsc(no) + '</span>' : '') + '</div>', 230);
+      setTimeout(() => {
+        if (!SM.on || !SM.map || !nvReady()) return;
+        try {
+          const nv = window.naver.maps;
+          if (nv.Event && nv.Event.trigger) nv.Event.trigger(SM.map, 'resize');
+          if (typeof SM.map.autoResize === 'function') SM.map.autoResize();
+          if (typeof SM.map.setCenter === 'function') SM.map.setCenter(nvLatLng(la, ln));
+          if (SM.info && SM.mark) SM.info.open(SM.map, SM.mark);
+        } catch(e){}
+      }, 160);
+    } catch(err){
+      if (SM.mark){ try { SM.mark.setMap(null); } catch(e){} SM.mark = null; }
+      smMapMsg('지도(네이버 지도)를 불러오지 못했습니다.<br>아래 지도 앱 링크로 위치를 확인해 주세요.');
     }
-    if (SM.mark){ try { SM.mark.remove(); } catch(e){} SM.mark = null; }
-    SM.map.setView([la, ln], 17);
-    SM.mark = L.circleMarker([la, ln], { radius:9, color:'#fff', weight:3, fillColor:'#1f6b52', fillOpacity:1 })
-      .addTo(SM.map).bindPopup('<b>' + smEsc(nm) + '</b>' + (no ? ' \u00b7 No. ' + smEsc(no) : '')).openPopup();
-    setTimeout(() => { if (SM.map){ SM.map.invalidateSize(); SM.map.setView([la, ln], 17); } }, 160);
-  }).catch(() => {
-    const b2 = document.getElementById('smmap');
-    if (b2) b2.innerHTML = '<p class="sm-mapmsg">지도(OpenStreetMap)를 불러오지 못했습니다. 아래 지도 앱 링크로 위치를 확인해 주세요.</p>';
-  });
+  }
   if (!(history.state && history.state.stopModal)) history.pushState({ stopModal:true }, '');
 }
 function smClose(fromHistory){
@@ -3121,7 +3180,8 @@ function smClose(fromHistory){
   m.hidden = true;
   SM.on = false;
   document.body.classList.remove('lock');
-  if (SM.map){ try { SM.map.remove(); } catch(e){} SM.map = null; SM.mark = null; }
+  if (SM.info){ try { SM.info.close(); } catch(e){} }
+  if (SM.mark){ try { SM.mark.setMap(null); } catch(e){} SM.mark = null; }
   if (fromHistory || _smHistClosing) return;
   if (history.state && history.state.stopModal){ _smHistClosing = true; history.back(); }
 }
@@ -3167,9 +3227,10 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ── 노선도 모달 (Leaflet) ── */
-let _routes = null, _map = null, _layer = null, _cur = null, _hasCourse = false;
-const RM = { on:false, no:null };
+/* ── 노선도 모달 (NAVER Maps API v3) ── */
+let _routes = null, _map = null, _cur = null, _hasCourse = false;
+let _bmlines = [], _bmmarks = [];
+const RM = { on:false, no:null, pops:{} };
 const bm = document.getElementById('bmodal');
 const bmTitle = document.getElementById('bmtitle');
 const bmSub = document.getElementById('bmsub');
@@ -3188,7 +3249,7 @@ function bmOpen(no){
   rlStart(String(no).replace(/[^0-9]/g, ''));
   if (!(history.state && history.state.routeModal)) history.pushState({ routeModal: true }, '');
   bmTitle.textContent = no + '번 노선도';
-  bmLive.href = kakaoBusUrl(String(no).replace(/[^0-9]/g, ''));
+  bmLive.href = naverBusUrl(String(no).replace(/[^0-9]/g, ''));
   bmSub.textContent = '';
   bmStops.innerHTML = '<li><span class="sq"></span><span class="snm">정류장을 불러오는 중…</span><span class="sno"></span></li>';
   bmList.innerHTML = '';
@@ -3196,7 +3257,7 @@ function bmOpen(no){
     const r = rs.routes.find(x => x.no === no);
     if (!r) return bmDynRoute(no);
     bmSub.textContent = r.type || '시내버스';
-    bmKakao.href = (r.k || ('https://map.kakao.com/?q=' + encodeURIComponent(no + '번버스 거제')));
+    bmKakao.href = (r.k || naverBusUrl(no));
     if (r.cs.length > 1){
       bmList.innerHTML = r.cs.map((c, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-course="${i}">${rlEsc(c.f)} → ${rlEsc(c.t)}</button>`).join('');
     }
@@ -3236,7 +3297,7 @@ function bmDynRoute(no){
         if (!RM.on || RM.no !== num) return;
         const r = { no: num, type: (rts[0].routetp || '시내버스') + ' · TAGO', k: '', cs: list, dyn: true };
         bmSub.textContent = r.type;
-        bmKakao.href = 'https://map.kakao.com/?q=' + encodeURIComponent(num + '번버스 거제');
+        bmKakao.href = naverBusUrl(num);
         bmList.innerHTML = list.length > 1
           ? list.map((c, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-course="${i}">${rlEsc(c.f)} → ${rlEsc(c.t)}</button>`).join('')
           : '';
@@ -3251,9 +3312,17 @@ function bmDynRoute(no){
 }
 function bmReset(){
   _hasCourse = false;
-  if (RLOC.droute){ try { RLOC.droute.clearLayers(); } catch(e){} RLOC.droute = null; }
+  nvDrop(RLOC.dynLines); RLOC.dynLines = [];
+  nvDrop(RLOC.dynMarks); RLOC.dynMarks = [];
+  nvDrop(RLOC.busMarks); RLOC.busMarks = [];
+  if (RLOC.info){ try { RLOC.info.close(); } catch(e){} }
+  bmClearCourse();
   RLOC.dynKey = null; RLOC.viewKey = null;
-  if (_layer){ try { _layer.remove(); } catch(e){} _layer = null; }
+}
+function bmClearCourse(){
+  nvDrop(_bmlines); _bmlines = [];
+  nvDrop(_bmmarks); _bmmarks = [];
+  if (RM.info){ try { RM.info.close(); } catch(e){} }
 }
 function loadRoutes(){
   if (_routes) return Promise.resolve(_routes);
@@ -3265,44 +3334,69 @@ function drawCourse(r, idx){
   bmList.querySelectorAll('button[data-course]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.course === String(idx))));
   bmStops.innerHTML = c.stops.map((s, i) => `<li><span class="sq">${i + 1}</span><span class="snm">${rlEsc(s[0])}</span><span class="sno">${rlEsc(s[1] || '')}</span></li>`).join('');
   if (!ensureMap()) return;
-  if (_layer) { _layer.remove(); _layer = null; }
+  bmClearCourse();
   const pts = c.stops.filter(s => isFinite(s[2]) && isFinite(s[3])).map(s => [+s[2], +s[3]]);
   if (pts.length < 2) return;
-  _layer = L.layerGroup().addTo(_map);
   _hasCourse = true;
-  L.polyline(pts, { color: '#1f6b52', weight: 5, opacity: .85 }).addTo(_layer);
+  const nmaps = window.naver.maps;
+  const path = pts.map(p => nvLatLng(p[0], p[1]));
+  _bmlines.push(new nmaps.Polyline({ map: _map, path: path, strokeColor:'#0f3d2e', strokeWeight:8, strokeOpacity:.16, strokeLineJoin:'round', strokeLineCap:'round', zIndex:10 }));
+  _bmlines.push(new nmaps.Polyline({ map: _map, path: path, strokeColor:'#1f6b52', strokeWeight:3.6, strokeOpacity:.95, strokeLineJoin:'round', strokeLineCap:'round', zIndex:20 }));
   c.stops.forEach((s, i) => {
-    const isEnd = i === 0 || i === c.stops.length - 1;
-    L.circleMarker([s[2], s[3]], {
-      radius: isEnd ? 7 : 4.5, color: '#fff', weight: 2,
-      fillColor: i === 0 ? '#0b6b3a' : (i === c.stops.length - 1 ? '#c2410c' : '#1f6b52'), fillOpacity: 1
-    }).addTo(_layer).bindPopup(`${i + 1}. ${s[0]}${s[1] ? ' · ' + s[1] : ''}`);
+    if (!isFinite(s[2]) || !isFinite(s[3])) return;
+    const cls = i === 0 ? ' st' : (i === c.stops.length - 1 ? ' en' : '');
+    const m = new nmaps.Marker({
+      map: _map, position: nvLatLng(s[2], s[3]), title: `${i + 1}. ${s[0]}`, zIndex: (i === 0 || i === c.stops.length - 1) ? 120 : 100,
+      icon: { content: `<span class="bpin${cls}">${i + 1}</span>`, size: nvSize(23, 23), anchor: nvPoint(11.5, 11.5) }
+    });
+    const html = `<div class="bpop"><b>${rlEsc(i + 1 + '. ' + s[0])}</b>`
+      + (s[1] ? `<span class="bpc">정류장 ${rlEsc(s[1])}</span>` : '<span class="bpc">정류장 번호 없음</span>')
+      + `<a href="https://map.naver.com/p/search/${encodeURIComponent(s[0] + ' 정류장')}" target="_blank" rel="noopener">네이버지도에서 보기</a></div>`;
+    if (nmaps.Event && nmaps.Event.addListener){
+      nmaps.Event.addListener(m, 'click', function(){ nvOpenInfo(RM, _map, m, html, 230); });
+    }
+    _bmmarks.push(m);
+    RM.pops[i] = html;
   });
-  _map.fitBounds(L.latLngBounds(pts).pad(0.15));
-  setTimeout(() => { if (_map) _map.invalidateSize(); }, 120);
+  if (nmaps.Event && nmaps.Event.trigger) nmaps.Event.trigger(_map, 'resize');
+  try { nvFit(_map, pts, { maxZoom: 16 }); } catch(e){}
 }
 function ensureMap(){
-  if (_map || !window.L) return _map;
-  const box = document.getElementById('bmmap');
-  if (!box) return null;
-  _map = L.map(box, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18, attribution: '© OpenStreetMap'
-  }).addTo(_map);
-  _map.setView([34.9407, 127.6955], 11);
-  setTimeout(() => { if (_map) _map.invalidateSize(); }, 120);
-  return _map;
+  const failMsg = '지도(네이버 지도)를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 위 <b>네이버지도로 노선 보기</b>를 눌러 주세요.';
+  const msg = document.getElementById('bmMapMsg');
+  if (!nvReady()){
+    if (msg){ msg.hidden = false; msg.innerHTML = failMsg; }
+    return null;
+  }
+  try {
+    const nmaps = window.naver.maps;
+    if (!_map){
+      _map = new nmaps.Map(document.getElementById('bmmapCanvas'), {
+        center: nvLatLng(34.9407, 127.6955), zoom: 11, minZoom: 7, maxZoom: 19, scrollWheel: false,
+        zoomControl: true, zoomControlOptions: { position: (nmaps.Position && nmaps.Position.RIGHT_TOP != null) ? nmaps.Position.RIGHT_TOP : 7 }
+      });
+    }
+    if (msg) msg.hidden = true;
+    if (nmaps.Event && nmaps.Event.trigger) nmaps.Event.trigger(_map, 'resize');
+    if (typeof _map.autoResize === 'function') _map.autoResize();
+    return _map;
+  } catch(err){
+    if (msg){ msg.hidden = false; msg.innerHTML = failMsg; }
+    return null;
+  }
 }
 /* ── 노선도 모달: TAGO 실시간 버스 위치 (30초 자동 갱신) ───────────── */
 const RLOC = { api: 'https://seosan-bus.aitalk-private.workers.dev/?action=loc&routeNo=',
   path: 'https://seosan-bus.aitalk-private.workers.dev/?path=',
-  timer: null, seq: 0, no: null, layer: null, droute: null, dynKey: null, viewKey: null, stops: {} };
+  timer: null, seq: 0, no: null, busMarks: [], dynLines: [], dynMarks: [], info: null, dynKey: null, viewKey: null, stops: {} };
 const rlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 function rlStop(){
   if (RLOC.timer){ clearInterval(RLOC.timer); RLOC.timer = null; }
   RLOC.seq++; RLOC.no = null;
-  if (RLOC.layer){ try { RLOC.layer.clearLayers(); } catch(e){} }
-  if (RLOC.droute){ try { RLOC.droute.clearLayers(); } catch(e){} }
+  nvDrop(RLOC.busMarks); RLOC.busMarks = [];
+  nvDrop(RLOC.dynLines); RLOC.dynLines = [];
+  nvDrop(RLOC.dynMarks); RLOC.dynMarks = [];
+  if (RLOC.info){ try { RLOC.info.close(); } catch(e){} }
   RLOC.dynKey = null; RLOC.viewKey = null;
   const bar = document.getElementById('bmlivebar');
   if (bar) bar.hidden = true;
@@ -3363,10 +3457,9 @@ function rlDir(it, stops){
   return { deg: Math.round(deg), next: nexts[0] || null, aim: aim, end: !nexts.length };
 }
 function rlDraw(items, byId){
-  if (!_map || !window.L) return;
-  const L = window.L;
-  if (!RLOC.layer) RLOC.layer = L.layerGroup().addTo(_map);
-  RLOC.layer.clearLayers();
+  if (!_map || !nvReady()) return;
+  const nmaps = window.naver.maps;
+  nvDrop(RLOC.busMarks); RLOC.busMarks = [];
   const pos = [];
   items.forEach(it => {
     const lat = Number(it.gpslati), lng = Number(it.gpslong);
@@ -3377,44 +3470,49 @@ function rlDraw(items, byId){
     const stop = String(it.nodenm == null ? '' : it.nodenm).trim();
     const d = rlDir(it, byId && byId[String(it.routeid || '')]);
     const arrow = d ? '<i class="bd" style="transform:rotate(' + d.deg + 'deg)" aria-hidden="true">\u25B2</i>' : '';
-    const icon = L.divIcon({
-      className: 'bbus-w', iconSize: [70, 28], iconAnchor: [35, 26], popupAnchor: [0, -24],
-      html: '<span class="bbus"><em>\uD83D\uDE8C</em>' + rlEsc(no) + arrow + '</span>'
-    });
     const title = '실시간 버스 ' + no + (veh ? ' · ' + veh : '') + (d && d.next && d.next.nm ? ' · 다음 ' + d.next.nm : '');
-    const m = L.marker([lat, lng], { icon: icon, title: title, zIndexOffset: 900, riseOnHover: true });
-    m.addTo(RLOC.layer);
+    const m = new nmaps.Marker({
+      map: _map, position: nvLatLng(lat, lng), title: title, zIndex: 900,
+      icon: { content: '<div class="nv-bus-w"><span class="bbus"><em>\uD83D\uDE8C</em>' + rlEsc(no) + arrow + '</span></div>',
+        size: nvSize(68, 28), anchor: nvPoint(34, 26) }
+    });
     const rows = [];
     rows.push('<span class="bpc">현재: ' + rlEsc(stop || '위치 확인 중') + (it.nodeord ? ' · ' + rlEsc(it.nodeord) + '번째' : '') + '</span>');
     if (d && d.next && d.next.nm) rows.push('<span class="bpc">다음 정류장: ' + rlEsc(d.next.nm) + (d.end ? ' (종점)' : '') + '</span>');
     if (it.startnodenm || it.endnodenm) rows.push('<span class="bpc">' + rlEsc(it.startnodenm || '') + ' → ' + rlEsc(it.endnodenm || '') + '</span>');
-    m.bindPopup('<div class="bpop">' + '<b>\uD83D\uDE8C ' + rlEsc(no) + '번 · ' + rlEsc(veh || '차량번호 미상') + '</b>'
-      + rows.join('') + '</div>', { closeButton: true, maxWidth: 250 });
+    const html = '<div class="bpop bbus-pop"><b>\uD83D\uDE8C ' + rlEsc(no) + '번 · ' + rlEsc(veh || '차량번호 미상') + '</b>' + rows.join('') + '</div>';
+    if (nmaps.Event && nmaps.Event.addListener){
+      nmaps.Event.addListener(m, 'click', function(){ nvOpenInfo(RLOC, _map, m, html, 250); });
+    }
+    RLOC.busMarks.push(m);
   });
   if (!_hasCourse && pos.length && RLOC.viewKey !== RM.no){
-    try { _map.fitBounds(L.latLngBounds(pos).pad(0.35)); RLOC.viewKey = RM.no; } catch(e){}
+    try { nvFit(_map, pos, { maxZoom: 15 }); RLOC.viewKey = RM.no; } catch(e){}
   }
 }
 /* 정적 노선 자료가 없는 노선: TAGO 정류장으로 경로선을 그림 */
 function rlLiveRoute(groups){
-  if (!_map || !window.L || _hasCourse) return;
-  const L = window.L;
+  if (!_map || !nvReady() || _hasCourse) return;
+  const nmaps = window.naver.maps;
   groups = (groups || []).filter(g => g && g.length > 1);
   if (!groups.length) return;
   const key = String(RM.no) + '|' + groups.map(g => g.length + ':' + g[0].id).join(',');
   if (RLOC.dynKey === key) return;
-  if (!RLOC.droute) RLOC.droute = L.layerGroup().addTo(_map);
-  RLOC.droute.clearLayers();
+  nvDrop(RLOC.dynLines); RLOC.dynLines = [];
+  nvDrop(RLOC.dynMarks); RLOC.dynMarks = [];
   const all = [];
   groups.forEach(g => {
     const pts = g.map(s => [s.lat, s.lng]);
-    L.polyline(pts, { color: '#1f6b52', weight: 4, opacity: .8, dashArray: '7 7' }).addTo(RLOC.droute);
-    L.circleMarker(pts[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#0b6b3a', fillOpacity: 1 }).addTo(RLOC.droute);
-    L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#c2410c', fillOpacity: 1 }).addTo(RLOC.droute);
+    RLOC.dynLines.push(new nmaps.Polyline({ map: _map, path: pts.map(p => nvLatLng(p[0], p[1])),
+      strokeColor:'#1f6b52', strokeWeight:4, strokeOpacity:.85, strokeStyle:'dash' }));
+    RLOC.dynMarks.push(new nmaps.Marker({ map: _map, position: nvLatLng(pts[0][0], pts[0][1]), zIndex: 50,
+      icon: { content:'<span class="smpin small st"></span>', size: nvSize(12, 12), anchor: nvPoint(6, 6) } }));
+    RLOC.dynMarks.push(new nmaps.Marker({ map: _map, position: nvLatLng(pts[pts.length-1][0], pts[pts.length-1][1]), zIndex: 50,
+      icon: { content:'<span class="smpin small en"></span>', size: nvSize(12, 12), anchor: nvPoint(6, 6) } }));
     pts.forEach(p => all.push(p));
   });
   if (all.length){
-    try { _map.fitBounds(L.latLngBounds(all).pad(0.12)); RLOC.viewKey = RM.no; } catch(e){}
+    try { nvFit(_map, all, { maxZoom: 15 }); RLOC.viewKey = RM.no; } catch(e){}
   }
   RLOC.dynKey = key;
 }
@@ -3426,7 +3524,7 @@ function rlRender(items, byId){
       nsPad(d.getUTCHours()) + ':' + nsPad(d.getUTCMinutes()));
     rlDraw(items, byId);
   } else {
-    if (RLOC.layer) RLOC.layer.clearLayers();
+    nvDrop(RLOC.busMarks); RLOC.busMarks = [];
     rlStatus('none', '현재 운행 중인 버스가 없습니다 (배차 대기 중) <span style="color:#8a948d">· TAGO 실시간 위치</span>', '');
   }
 }
@@ -3451,7 +3549,7 @@ function rlLoad(no){
     })
     .catch(() => {
       if (seq !== RLOC.seq || !RM.on || RM.no !== no) return;
-      if (RLOC.layer) RLOC.layer.clearLayers();
+      nvDrop(RLOC.busMarks); RLOC.busMarks = [];
       rlStatus('err', '실시간 버스 위치를 불러오지 못했습니다 <span style="color:#9c7226">· 잠시 후 다시 시도합니다</span>', '');
     });
 }
@@ -3476,8 +3574,8 @@ function bmClose(fromHistory){
   RM.on = false;
   rlStop();
   document.body.classList.remove('lock');
-  if (_map){ _map.remove(); _map = null; _layer = null; }
-  RLOC.layer = null; RLOC.droute = null; _hasCourse = false;
+  bmClearCourse();
+  _hasCourse = false;
   _cur = null;
   if (fromHistory || _bmHistClosing) return;
   if (history.state && history.state.routeModal){ _bmHistClosing = true; history.back(); }

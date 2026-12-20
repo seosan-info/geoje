@@ -29,7 +29,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b52'/%3E%3Cpath d='M32 14c-8 0-13 5.5-13 12.5C19 37 32 50 32 50s13-13 13-23.5C45 19.5 40 14 32 14Z' fill='%23fff' opacity='.92'/%3E%3Ccircle cx='32' cy='26' r='4.4' fill='%231f6b52'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --ink:#16211c; --ink2:#3d4a44; --muted:#79847e; --muted2:#9aa49e;
@@ -554,10 +553,16 @@ body.rm_lock{overflow:hidden}
 .bpop .bpc{display:block;font-size:11px;color:var(--muted2);margin-bottom:5px}
 .bpop a{display:inline-block;font-size:11.2px;font-weight:750;color:var(--green-d);text-decoration:none;
   border-bottom:1px solid var(--green-l)}
-.leaflet-container{font-family:inherit;background:#e9ede7}
-.leaflet-control-attribution{font-size:9.5px!important;color:#6b7670}
-.leaflet-popup-content{margin:9px 12px}
-.leaflet-popup-content-wrapper{border-radius:11px}
+/* NAVER 지도(v3) 마커·정보창 */
+.nv-map-canvas{position:absolute;inset:0;width:100%;height:100%}
+.smpin{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1f6b52;border:3px solid #fff;box-shadow:0 1px 6px rgba(22,33,28,.4)}
+.smpin::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.smpin.small{width:12px;height:12px;border-width:2px;box-shadow:0 1px 3px rgba(22,33,28,.35)}
+.smpin.small::after{display:none}
+.smpin.small.st{background:#0b6b3a}
+.smpin.small.en{background:#c2410c}
+.nv-bus-w{display:flex;justify-content:center;width:68px}
+.bpop{padding:8px 10px 7px}
 
 
 /* ── main ───────────────────────────────────────────── */
@@ -1017,7 +1022,7 @@ button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-
 .sm-sub{font-size:11.5px;color:var(--muted2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-x{margin-left:auto;flex:0 0 auto;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;
   background:#fff;font-size:19px;line-height:1;cursor:pointer;color:var(--ink2)}
-.sm-map{height:46vh;min-height:250px;width:100%;background:#eef1ea}
+.sm-map{position:relative;height:46vh;min-height:250px;width:100%;background:#eef1ea;overflow:hidden}
 .sm-body{display:flex;flex-direction:column;gap:9px;padding:12px 14px 16px;overflow-y:auto;min-height:0}
 .sm-name{margin:0;font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.45;word-break:keep-all}
 .sm-name span{font-weight:650;font-size:11.5px;color:var(--muted2);margin-left:5px}
@@ -1028,7 +1033,8 @@ button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-
   text-decoration:none;line-height:1.3}
 .sm-links a.kakao{background:#fee500;border-color:#efd900;color:#3b2f00}
 .sm-links a.naver{background:#03c75a;border-color:#03c75a;color:#fff}
-.sm-mapmsg{margin:0;padding:16px;font-size:12px;line-height:1.6;color:var(--muted)}
+.sm-mapmsg{position:absolute;inset:0;z-index:400;display:grid;place-items:center;margin:0;padding:16px;font-size:12px;line-height:1.6;color:var(--muted);background:#eef1ea;text-align:center}
+.sm-mapmsg[hidden]{display:none}
 
 /* ── 시간표 행 별표 · 즐겨찾기 색 ─────────── */
 .snfav{display:inline-flex;align-items:center;justify-content:center;width:15px;height:17px;margin-right:2px;
@@ -1090,7 +1096,7 @@ body.lock{overflow:hidden}
   background:#fff;font-size:19px;line-height:1;cursor:pointer;color:var(--ink2)}
 .bm-body{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
 @media(min-width:720px){.bm-body{flex-direction:row}}
-.bm-map{height:42vh;min-height:220px;width:100%;background:#eef1ea}
+.bm-map{position:relative;height:42vh;min-height:220px;width:100%;background:#eef1ea;overflow:hidden}
 @media(min-width:720px){.bm-map{flex:1 1 58%;height:auto;min-height:430px}}
 .bm-side{flex:1 1 42%;min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px 13px 14px;
   max-height:44vh;overflow-y:auto}
@@ -1108,7 +1114,6 @@ body.lock{overflow:hidden}
 .bm-kakao,.bm-live{flex:0 0 auto;text-decoration:none}
 .btn.live{background:var(--gold-s);border-color:var(--gold-l);color:#7a5810}
 @media(hover:hover){.btn.live:hover{background:var(--gold);border-color:var(--gold);color:#fff}}
-.leaflet-container{font:inherit}
 .hero-deal .db-txt{flex-direction:column;align-items:flex-start;gap:2px}
 .hero-deal .db-txt b{font-size:14.6px;line-height:1.25}
 .hero-deal .db-txt .db-sub{font-size:12px;font-weight:650;color:rgba(255,255,255,.94);white-space:normal}
@@ -1717,6 +1722,8 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
   }, false);
 })();
 </script>
+<!-- NAVER Cloud Platform Maps API v3 (Dynamic Map · ncpKeyId) -->
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=rsoqu5pd31"></script>
 </head>
 <body>
 
@@ -1916,7 +1923,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
       <span class="sm-sub" id="smsub"></span>
       <button class="sm-x" type="button" data-sclose="1" aria-label="닫기">×</button>
     </div>
-    <div class="sm-map" id="smmap" aria-label="정류장 위치 지도"></div>
+    <div class="sm-map" id="smmap" aria-label="정류장 위치 지도"><div class="nv-map-canvas" id="smmapCanvas"></div><p class="sm-mapmsg" id="smmapMsg" hidden></p></div>
     <div class="sm-body">
       <p class="sm-name" id="smname"></p>
       <p class="sm-meta" id="smmeta"></p>
@@ -1939,18 +1946,17 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
       <span class="lb-at" id="bmliveat"></span>
     </div>
     <div class="bm-body">
-      <div class="bm-map" id="bmmap" aria-label="노선 지도"></div>
+      <div class="bm-map" id="bmmap" aria-label="노선 지도"><div class="nv-map-canvas" id="bmmapCanvas"></div><div class="rm-mapmsg" id="bmMapMsg">지도를 불러오는 중입니다…</div></div>
       <div class="bm-side">
         <div class="bm-tabs" id="bmtabs" role="tablist" aria-label="노선 방향"></div>
         <ol class="bm-stops" id="bmstops"></ol>
         <a class="btn live bm-live" id="bmlive" href="#" target="_blank" rel="noopener">실시간 위치</a>
-        <a class="btn solid bm-kakao" id="bmkakao" href="#" target="_blank" rel="noopener">카카오맵 노선 보기</a>
+        <a class="btn solid bm-kakao" id="bmkakao" href="#" target="_blank" rel="noopener">네이버지도로 노선 보기</a>
       </div>
     </div>
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* 데이터(JSON)를 먼저 받아온 뒤 본문 스크립트(app.js)를 실행한다.
    인라인 DATA 를 밖으로 덜어 HTML 을 가볍게 유지 — Googlebot URL당 HTML 2MB 제한 대응 (2026-12-14) */
