@@ -424,7 +424,8 @@ class Site:
         self.info = site_info(repo, self.data)
         self.label = self.info["label"]
         self.title = self.info["title"]
-        self.display = re.split(r"\s+[—–|]\s+", self.title)[0].strip()
+        # 2026-12-22: 히어로 <p class="site"> 문구도 키워드 꼬리 없는 라벨 기준으로 통일
+        self.display = self.label + " 생활정보"
         self.about = self.info["about"]
         self.base = self.info["base"]
         self.updated = self.info["updated"]
