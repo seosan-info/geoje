@@ -286,6 +286,32 @@ function statTab(tab){
   }catch(e){}
 }
 
+/* ── 평균 체류시간(dwell_sec·dwell_cnt) 집계 ─────────────────────────
+   페이지 진입부터 탭 전환·페이지 종료까지의 체류초를 1회 방문당 한 번만 누적한다.
+   1초 미만·비정상 값은 보내지 않고, 1800초(30분)를 넘으면 1800초로 자른다.
+   집계 제외 조건은 조회수(statOff)와 똑같다. */
+var dwellStart = Date.now(), dwellSent = false;
+function statDwell(){
+  try{
+    if (dwellSent) return;
+    if (statOff()) return;
+    var sec = Math.round((Date.now() - dwellStart) / 1000);
+    if (!isFinite(sec) || sec < 1) return;
+    if (sec > 1800) sec = 1800;
+    dwellSent = true;
+    var o = {};
+    o['total/dwell_sec'] = {'.sv':{increment:sec}};
+    o['total/dwell_cnt'] = {'.sv':{increment:1}};
+    o['daily/' + statDay() + '/dwell_sec'] = {'.sv':{increment:sec}};
+    o['daily/' + statDay() + '/dwell_cnt'] = {'.sv':{increment:1}};
+    statSend(o);
+  }catch(e){}
+}
+document.addEventListener('visibilitychange', function(){
+  try{ if (document.visibilityState === 'hidden') statDwell(); }catch(e){}
+});
+window.addEventListener('pagehide', function(){ try{ statDwell(); }catch(e){} });
+
 const el = {
   q: document.getElementById('q'),
   clear: document.getElementById('clear'),
