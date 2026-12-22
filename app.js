@@ -294,7 +294,15 @@ var dwellStart = Date.now(), dwellSent = false;
 function statDwell(){
   try{
     if (dwellSent) return;
-    if (statOff()) return;
+    if (statOff()) return;                                   /* 기존 제외: ?notrack=1·webdriver·file:·저장소 */
+    if (navigator.webdriver === true) return;                /* 자동 검증 브라우저 */
+    if (location.protocol === 'file:') return;               /* 로컬 파일 */
+    if (/^(localhost|127\.0\.0\.1|\[?::1\]?)$/i.test(location.hostname || '')) return;  /* 로컬호스트 */
+    if (/[?&](notrack|me)=1(&|$)/.test(location.search || '')) return;                  /* ?notrack=1 */
+    if (!/[?&](track=1|me=0)(&|$)/.test(location.search || '')){                        /* 저장소 제외 플래그 */
+      try{ if (localStorage.getItem(STAT_NT_KEY) === '1' || sessionStorage.getItem(STAT_NT_KEY) === '1' || localStorage.getItem(STAT_ME_KEY) === '1') return; }catch(e){}
+    }
+    if (/googlebot|bingbot|yandexbot|duckduckbot|baiduspider|applebot|yeti\/|daumoa|facebookexternalhit|bingpreview|headlesschrome|lighthouse|pagespeed|phantomjs|twitterbot|slackbot|telegrambot|discordbot|petalbot|ahrefsbot|semrushbot|mj12bot|dotbot|gptbot|claudebot|crawler|spider|slurp|bot\//i.test(navigator.userAgent || '')) return;  /* 봇 UA */
     var sec = Math.round((Date.now() - dwellStart) / 1000);
     if (!isFinite(sec) || sec < 1) return;
     if (sec > 1800) sec = 1800;
