@@ -7,6 +7,7 @@
 <meta name="description" content="거제 생활정보 — 심야약국·일요일 문 연 병원·약국 350곳, 시내버스 시간표·실시간 도착, 아이 나들이 1,004곳, 축제·공연 21건, 놀이터·키즈 85곳, 대형마트·전통시장 휴무일과 동네 할인까지 한눈에 확인하세요.">
 <meta name="keywords" content="심야약국, 일요일 병원, 마트 휴무일, 아이 나들이, 거제, 거제시, 고현, 옥포, 장승포, 능포, 수월, 사등, 거제도, 시내버스 시간표, 버스 노선, 시외버스 시간표, 야간병원, 휴일 문 여는 병원, 소아과, 약국, 아이랑 갈만한곳, 실내놀이터, 키즈카페, 놀이터, 바람의언덕, 신선대, 외도, 해금강, 학동흑진주몽돌해변, 거제케이블카, 포로수용소, 공곶이, 축제, 공연, 장승포 송년불꽃축제, 리을눈꽃페스타, 고현시장, 마트 할인, 동네 할인">
 <meta name="theme-color" content="#f5f6f2">
+<meta name="msvalidate.01" content="012893B00B7B590B36D1CFA6C1F31504">
 <meta property="og:type" content="website">
 <meta property="og:title" content="거제 심야약국·일요일 병원·마트 휴무일·아이 나들이 생활정보 | 거제생활정보">
 <meta property="og:description" content="거제 생활정보 — 심야약국·일요일 문 연 병원·약국 350곳, 시내버스 시간표·실시간 도착, 아이 나들이 1,004곳, 축제·공연 21건, 놀이터·키즈 85곳, 대형마트·전통시장 휴무일과 동네 할인까지 한눈에 확인하세요.">
@@ -1319,7 +1320,7 @@ body.lock{overflow:hidden}
   .hero-inner{min-height:clamp(210px,18vw,240px);padding-top:26px;padding-bottom:26px}
 }
 /* ── 상단 리틀리 띠: 크기·가독성 확대 + 또렷한 반짝임 (2026-12-06 반짝임 강화) ──
-   · 링크(https://litt.ly/coupanghalin)·새 탭 열기 동작은 그대로 두고 모양만 키운다.
+   · 새 탭 열기 동작은 그대로 두고 모양만 키운다.
    · 띠 전체를 2.8초마다 한 번, 밝은 흰 빛줄기가 왼쪽에서 오른쪽으로 선명하게 스쳐 지나간다.
    · '보러가기' 알약은 2.8초마다 따뜻한 광택이 스치고, 2.2초마다 흰 테두리 광채가 또렷하게 번진다.
    · 움직임을 줄여 달라 한 사용자(prefers-reduced-motion)에게도 이 홍보 띠의 반짝임은 유지한다
@@ -2377,5 +2378,39 @@ main{padding-top:9px;padding-bottom:30px}
   if (!forced && (!shouldShow(now) || closed)) bar.parentNode.removeChild(bar);
 })();
 </script>
+<style id="ctxdeal-css">
+/* ── 탭별 맥락형 쿠팡 1줄 네이티브 카드 (2026-12-24 · 전 지역 181곳) ── */
+#list .ctxdeal{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;
+  padding:9px 12px 8px;border:1px solid var(--line);border-left:3px solid var(--c,var(--green));border-radius:13px;
+  background:var(--paper);box-shadow:var(--sh1);text-decoration:none;color:var(--ink);line-height:1.3;
+  transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
+@media(hover:hover){#list .ctxdeal:hover{transform:translateY(-1px);box-shadow:var(--sh2);border-color:#f0d2bd}}
+#list .ctxdeal:active{transform:translateY(0)}
+#list .ctxdeal:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.ctx-name{display:block;min-width:0;font-size:12.8px;font-weight:750;letter-spacing:-.025em;color:var(--ink);line-height:1.45;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx-row{display:flex;align-items:center;gap:7px;min-width:0}
+.ctx-ad{flex:0 0 auto;display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;
+  background:linear-gradient(180deg,#fff1e6,#ffe4d2);border:1px solid #f8c7a6;color:#b93c0b;
+  font-size:9.6px;font-weight:850;letter-spacing:-.01em;line-height:1.4;white-space:nowrap}
+.ctx-price{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:4px;font-size:12.4px;font-weight:800;line-height:1.5;
+  letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.ctx-price b{font-size:13px;font-weight:850;color:#d5372a}
+.ctx-cta{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;
+  background:#c2410c;color:#fff;font-size:10.4px;font-weight:850;letter-spacing:-.02em;line-height:1.35;
+  white-space:nowrap}
+.ctx-note{display:block;font-size:9.5px;font-weight:500;line-height:1.42;
+  color:var(--muted2);letter-spacing:-.005em;word-break:keep-all}
+@media(max-width:400px){
+  #list .ctxdeal{padding:8px 10px 7px;border-radius:12px}
+  .ctx-row{gap:6px}
+  .ctx-name{font-size:12.4px}
+  .ctx-price{font-size:11.8px;gap:3px}
+  .ctx-price b{font-size:12.4px}
+  .ctx-cta{font-size:9.8px;padding:2px 7px}
+  .ctx-note{font-size:9.2px}
+  .ctx-ad{font-size:9.2px;padding:1px 5px}
+}
+</style>
 </body>
 </html>

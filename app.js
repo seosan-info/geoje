@@ -3644,30 +3644,28 @@ bmList.addEventListener('keydown', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden) bmClose(); });
 
 
-/* ══ 인피드 특가 카드(리틀리) ══════════════════════════════════════════════
-   🎁 내주변할인 · 🚗 아이 나들이 목록의 3번째 카드 뒤(목록이 3개 미만이면 맨 끝)에
-   기존 .card 모양을 그대로 따르는 특가 카드 1장을 끼워 넣는다.
-   DATA(deal/kids) 배열에는 아무것도 넣지 않으므로 탭 카운트·08:30·14:00 갱신과 무관하다. */
+/* ══ 인피드 특가 안내 카드 ════════════════════════════════════════════════
+   🎁 내주변할인 목록의 3번째 카드 뒤(목록이 3개 미만이면 맨 끝)에
+   기존 .card 모양을 그대로 따르는 실시간 쿠팡 특가(hotdeal) 안내 카드 1장을 끼워 넣는다.
+   2026-12-24: 12/14 종료된 옛 리틀리 링크를 hotdeal 페이지로 교체했다.
+   DATA(deal) 배열에는 아무것도 넣지 않으므로 탭 카운트·08:30·14:00 갱신과 무관하다. */
 (function(){
   if (window.__infeedDealCard) return;
   window.__infeedDealCard = true;
-  /* 2026-12-08 litt.ly/coupanghalin 실제 특가 기준 — 가격·상품이 바뀌면 이 블록만 고치면 된다. */
+  /* 2026-12-24 — 상품·가격이 매일 바뀌는 특가는 hotdeal 페이지에서 실시간으로 보여 준다. */
   var DEF = {
-    deal: { icon:'🎁', title:'프로쉬·프릴·디딤대 오늘의 역대급 특가', badge:'오늘만 역대급',
-            desc:'프로쉬 식기세척기 세제 30p 3개 · 프릴 주방세제 700ml 2개 · 버드시아 논슬립 2단 디딤대 외 22종',
-            go:'오늘 특가 바로 확인' },
-    kids: { icon:'🎒', title:'세타필 베이비 로션·영유아 칫솔 오늘의 육아 특가', badge:'육아·겨울 필수',
-            desc:'세타필 베이비 데일리 로션 400ml · 조르단 스텝1 칫솔 6개 · 티지엠 실리콘 턱받이 외',
-            go:'특가 상품 보러가기' }
+    deal: { icon:'🔥', title:'실시간 쿠팡 특가 한눈에 보기', badge:'매일 바뀌는 특가',
+            desc:'로켓배송·오늘만 특가를 한 페이지에 모아 둡니다. 상품과 가격은 실시간으로 바뀝니다.',
+            go:'실시간 특가 보기', href:'https://seosan-info.github.io/hotdeal/' }
   };
   function infeedCardHTML(kind){
     var d = DEF[kind];
     return '<div class="card infeed" data-infeed="' + kind + '">'
       + '<div class="card-top"><span class="ico" aria-hidden="true">' + d.icon + '</span>'
       + '<div class="card-id"><h3>' + d.title + '</h3>'
-      + '<span class="chip ifchip">' + d.badge + ' · 쿠팡 로켓배송</span></div></div>'
+      + '<span class="chip ifchip">' + d.badge + '</span></div></div>'
       + '<p class="desc">' + d.desc + '</p>'
-      + '<div class="acts"><a class="btn infeed-go" href="https://litt.ly/coupanghalin" target="_blank" rel="noopener" data-infeed-go="' + kind + '">' + d.go + ' →</a></div>'
+      + '<div class="acts"><a class="btn infeed-go" href="' + d.href + '" target="_blank" rel="noopener noreferrer" data-infeed-go="' + kind + '">' + d.go + ' →</a></div>'
       + '</div>';
   }
   var busy = false;
@@ -3678,7 +3676,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
     busy = true;
     try{
       var kind = state && state.tier;
-      var want = (kind === 'deal' || kind === 'kids') ? kind : null;
+      var want = (kind === 'deal') ? kind : null;   /* 2026-12-24 아이 나들이는 맥락형 1줄 카드(ctxdeal)가 대신한다 — 리틀리 인피드 종료(12/14) */
       var cur = list.querySelector('[data-infeed]');
       if (cur && want && cur.getAttribute('data-infeed') === want) return;
       if (cur && cur.parentNode) cur.parentNode.removeChild(cur);
@@ -3698,8 +3696,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
     }catch(e){}
     finally{ setTimeout(function(){ busy = false; }, 0); }
   }
-  /* 클릭 집계는 리틀리(litt.ly) 자체 통계로 본다.
-     site_stats 는 조회수·탭 경로만 쓰기 허용이라 littly/* 를 새로 쓰면 거부되므로 시도하지 않는다. */
+  /* 클릭 집계는 hotdeal 페이지 자체 통계로 본다.
+     site_stats 는 조회수·탭 경로만 쓰기 허용이라 새 경로를 따로 쓰면 거부되므로 시도하지 않는다. */
   var _renderInfeed = render;
   render = function(){ _renderInfeed(); infeedMount(); };
   /* 전주처럼 render() 를 거치지 않고 목록을 다시 그리는 패치(80곳 더 보기)도
@@ -4068,5 +4066,141 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
     if (document.readyState === 'loading'){
       document.addEventListener('DOMContentLoaded', function(){ setTimeout(decorate, 60); });
     } else setTimeout(decorate, 60);
+  }catch(e){}
+})();
+
+/* ══ 탭별 맥락형 쿠팡 1줄 네이티브 카드 (2026-12-24 · 전 지역 181곳) ═════════
+   병원·약국(clinic) · 아이 나들이(kids) · 축제·공연(events) 탭 목록의 3번째 카드 뒤에
+   a.ctxdeal 1줄 카드 1장을 끼워 넣는다. 팝업·하단 고정 배너 없음, DATA 배열은 건드리지 않는다.
+   · 상품·가격·링크: https://seosan-info.github.io/hotdeal/deals.json 을 페이지 로드 때
+     실시간 조회해 featured 검증 특가(쿠팡 단축 링크·가격·할인율) 중 맥락에 맞는 상품을
+     KST 날짜 해시로 매일 자동 회전 선택한다. 실패·로딩 전에는 아래 CTX_DEALS
+     (2026-12-24 10:22 deals.json 기준)로 표시한다.
+   · 클릭 집계: site_stats/<지역>/tabs/ctx_{hospital|trip|fest} — 기존 statSend 재사용.
+     RTDB 규칙상 새 최상위 키(ctx_deal 등)는 401이라 이미 열려 있는 tabs/* 경로에 쌓는다.
+     ?notrack=1 · navigator.webdriver · file: · localStorage 제외는 statOff() 그대로 적용된다. */
+const CTX_DEALS = {
+  clinic: { key:'hospital', name:'세타필 모이스춰라이징 로션 591ml', price:12100, off:51,
+            url:'https://link.coupang.com/a/jfoQUlQm4G', c:'#2f6ea8' },
+  kids:   { key:'trip',     name:'페이퍼플레인키즈 아동 방수 털부츠', price:22660, off:52,
+            url:'https://link.coupang.com/a/jammtk5fAO', c:'#3f7f4f' },
+  events: { key:'fest',     name:'모다까사 한파용 자가발열 극세사 겨울이불', price:26070, off:24,
+            url:'https://link.coupang.com/a/jrb4cFmq5I', c:'#a8450f' }
+};
+const CTX_LIVE = {};
+const CTX_DEALS_URL = 'https://seosan-info.github.io/hotdeal/deals.json';
+function ctxEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m])); }
+function ctxValidDeal(it){
+  try{
+    if (!it || !it.name || !it.url) return null;
+    const url = String(it.url);
+    if (!/^https:\/\/link\.coupang\.com\//.test(url)) return null;
+    const price = Math.round(Number(it.price));
+    if (!(price > 0 && price < 100000000)) return null;
+    let off = Math.round(Number(it.discount) || 0);
+    if (!off && Number(it.originalPrice) > price) off = Math.round((1 - price / Number(it.originalPrice)) * 100);
+    if (!(off >= 10 && off <= 99)) return null;
+    return { id:String(it.id || it.name), name:String(it.name), price:price, off:off, url:url,
+             group:String(it.group || ''), cat:String(it.category || ''), feat:!!it.featured };
+  }catch(e){ return null; }
+}
+function ctxChoose(j){
+  try{
+    const items = (j && j.items) || [];
+    const seen = {}, pool = [];
+    items.forEach(it => {
+      const v = ctxValidDeal(it);
+      if (!v || seen[v.id]) return;
+      seen[v.id] = 1;
+      v.kw = v.name + ' ' + v.cat + ' ' + v.group;
+      pool.push(v);
+    });
+    if (!pool.length) return null;
+    const feat = pool.filter(v => v.feat);
+    const base = feat.length >= 3 ? feat : pool;          /* featured(검증 특가) 우선 */
+    const match = re => base.filter(v => re.test(v.kw));
+    const picks = {
+      clinic: match(/뷰티|로션|크림|치약|클렌징|샴푸|세럼|마스크|영양제|비타민|건강|마사지|안마|체온|손소독|위생/),
+      kids:   match(/출산|유아|아동|키즈|베이비|어린이|기저귀|이유식|칫솔|부츠|장난감|완구|유모차|턱받이/),
+      events: match(/생활·주방|가구|홈인테리어|겨울|이불|전기요|난방|방풍|크리스마스|트리|홈파티|프라이팬|식기|커피|생필품|식품/)
+    };
+    const d = new Date(Date.now() + 9 * 3600 * 1000);     /* KST 날짜 */
+    const ord = Math.floor(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) / 86400000);
+    const live = {}, used = {};
+    let i = 0;
+    ['clinic', 'kids', 'events'].forEach(k => {
+      let cand = picks[k].filter(v => !used[v.id]);
+      if (!cand.length) cand = base.filter(v => !used[v.id]);
+      if (!cand.length) cand = base;
+      const p = cand[(ord + i * 7) % cand.length];
+      i++;
+      if (!p) return;
+      used[p.id] = 1;
+      live[k] = { key:CTX_DEALS[k].key, name:p.name, price:p.price, off:p.off, url:p.url, c:CTX_DEALS[k].c };
+    });
+    return live;
+  }catch(e){ return null; }
+}
+function statCtxDeal(key){
+  try{
+    if (statOff()) return;
+    const k = String(key || '').replace(/[^a-z0-9_]/gi, '');
+    if (!k) return;
+    const o = {};
+    o['tabs/ctx_' + k] = {'.sv':{increment:1}};
+    statSend(o);
+  }catch(e){}
+}
+function ctxDealHTML(t){
+  const d = CTX_LIVE[t] || CTX_DEALS[t]; if (!d) return '';
+  const won = Math.round(d.price).toLocaleString('ko-KR') + '원';
+  const name = ctxEsc(d.name);
+  return `<a class="ctxdeal" data-ctx-deal="${d.key}" style="--c:${d.c}" href="${d.url}" target="_blank" rel="noopener noreferrer sponsored"`
+    + ` aria-label="특가 · 광고 — ${name} ${d.off}% ${won}, 특가 보기">`
+    + `<span class="ctx-name">${name}</span>`
+    + `<span class="ctx-row"><span class="ctx-ad">🔥 특가 · 광고</span>`
+    + `<span class="ctx-price"><b>${d.off}%</b>${won}</span>`
+    + `<span class="ctx-cta">특가 보기 →</span></span>`
+    + `<span class="ctx-note">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</span>`
+    + `</a>`;
+}
+function ctxDealMount(){
+  try{
+    const list = el && el.list; if (!list) return;
+    const old = list.querySelector('.ctxdeal');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    if (!state || (state.tier !== 'clinic' && state.tier !== 'kids' && state.tier !== 'events')) return;
+    if (state.pos) return;                      /* 내 위치 순(nearby) 화면은 구조가 달라 넣지 않는다 */
+    const html = ctxDealHTML(state.tier); if (!html) return;
+    const grid = list.querySelector('.grid'); if (!grid) return;
+    const cards = grid.querySelectorAll(':scope > article.card');
+    const box = document.createElement('template');
+    box.innerHTML = html;
+    const card = box.content.firstChild;
+    if (cards.length >= 3) cards[2].parentNode.insertBefore(card, cards[2].nextSibling);
+    else if (cards.length) cards[cards.length - 1].parentNode.appendChild(card);
+    else grid.appendChild(card);
+  }catch(e){}
+}
+const _renderCtx0 = render;
+render = function(){ _renderCtx0(); ctxDealMount(); };
+if (el && el.list) el.list.addEventListener('click', e => {
+  const a = e.target.closest && e.target.closest('[data-ctx-deal]');
+  if (a) statCtxDeal(a.getAttribute('data-ctx-deal'));
+});
+try{ ctxDealMount(); }catch(e){}
+/* 최신 검증 특가(hotdeal/deals.json) 실시간 조회 — 실패하면 CTX_DEALS 그대로 */
+(function(){
+  try{
+    if (!window.fetch) return;
+    const d = new Date(Date.now() + 9 * 3600 * 1000);
+    const day = '' + d.getUTCFullYear() + ('0' + (d.getUTCMonth() + 1)).slice(-2) + ('0' + d.getUTCDate()).slice(-2);
+    fetch(CTX_DEALS_URL + '?d=' + day, { cache:'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(j => {
+        const live = ctxChoose(j); if (!live) return;
+        Object.keys(live).forEach(k => { CTX_LIVE[k] = live[k]; });
+        try{ ctxDealMount(); }catch(e){}
+      }).catch(() => {});
   }catch(e){}
 })();
