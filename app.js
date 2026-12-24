@@ -1922,8 +1922,8 @@ function nsItems(path, params){
   for (const k in params) if (params[k] != null) q.set(k, params[k]);
   /* 응답 없는 1개 노선이 전체를 붙잡지 않게 4.5초에 끊는다 */
   const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const ms = (path.indexOf('getSttnNoList') >= 0) ? 9000
-    : (/getSttnThrghRouteList|getRouteAcctoThrghSttnList/.test(path) ? 6000 : 4500);   /* 정류장 전체 목록은 길게, 개별 노선은 짧게 */
+  const ms = (path.indexOf('getSttnNoList') >= 0) ? 18000
+    : (/getSttnThrghRouteList|getRouteAcctoThrghSttnList/.test(path) ? 10000 : 4500);   /* 정류장 전체 목록은 길게, 개별 노선은 짧게 */
   const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(e){} }, ms) : null;
   const opt = { cache:'no-store' };
   if (ctrl) opt.signal = ctrl.signal;
@@ -1959,7 +1959,7 @@ function nsStops(){
     const raw = localStorage.getItem('geoje_stops_v1');
     if (raw){
       const o = JSON.parse(raw);
-      if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000) return Promise.resolve(o.v);
+      if (o && o.full && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000) return Promise.resolve(o.v);
     }
   } catch(e){}
   const one = (pg, tryN) => nsItems('BusSttnInfoInqireService/getSttnNoList', { cityCode:NS_CITY, numOfRows:1000, pageNo:pg })
@@ -1967,17 +1967,20 @@ function nsStops(){
   /* 정류장이 2,000곳을 넘는 시(부산 8,404 · 광주 4,397 · 대구 4,261 · 제주 4,340 등)는
      두 페이지만 받으면 뒤쪽 정류장이 목록에 없어 거점 칩·이름 검색이 안 잡힌다.
      첫 장이 꽉 찼으면 다음 장을 이어 받아 전체를 모은다(최대 12장=12,000곳, 12시간 캐시). */
-  const grab = (pg, acc) => one(pg, 2).catch(() => []).then(list => {
-    if (!list.length) return acc;
+  const grab = (pg, acc) => one(pg, 2).then(list => {
+    if (!list.length) return { parts: acc, done: false };   /* 빈 응답(TAGO 일시 오류·지연)은 마지막 장이 아니라 실패로 본다 */
     const next = acc.concat(list);
-    return (list.length >= 1000 && pg < 12) ? grab(pg + 1, next) : next;
-  });
-  return one(1, 2).then(first => (first.length ? grab(2, first) : first)).then(parts => {
-    const v = parts.map(s => ({
+    return (list.length >= 1000 && pg < 12) ? grab(pg + 1, next) : { parts: next, done: true };
+  }).catch(() => ({ parts: acc, done: false }));
+  return one(1, 2).then(first => {
+    if (!first.length) return { parts: first, done: false };
+    return (first.length < 1000) ? { parts: first, done: true } : grab(2, first);
+  }).then(res => {
+    const v = res.parts.map(s => ({
       id: String(s.nodeid || ''), nm: String(s.nodenm || '').trim(), no: String(s.nodeno || ''),
       lat: Number(s.gpslati), lng: Number(s.gpslong)
     })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
-    try { localStorage.setItem('geoje_stops_v1', JSON.stringify({ t:Date.now(), v:v })); } catch(e){}
+    if (res.done) { try { localStorage.setItem('geoje_stops_v1', JSON.stringify({ t:Date.now(), v:v, full:true })); } catch(e){} }
     return v;
   });
 }
@@ -2151,7 +2154,7 @@ function nsHubNames(all, hub){
   if (part.length) return take(part);
   return [];
 }
-function nsHubPick(i){
+function nsHubPick(i, retry){
   const hub = NS_HUBS[i];
   if (!hub) return;
   const go = all => {
@@ -2159,7 +2162,10 @@ function nsHubPick(i){
     const hubN = nsHubNames(all, hub);
     let first = null;
     for (const nm of hubN){ first = all.filter(s => s.nm === nm)[0]; if (first) break; }
-    if (!first){ nsBar('거점 정류장을 찾지 못했습니다', true); return; }
+    if (!first){
+      if (!retry){ NSTOP.all = null; nsBar('‘' + hub.t + '’ 정류장을 다시 찾는 중…', true); return nsHubPick(i, true); }
+      nsBar('거점 정류장을 찾지 못했습니다', true); return;
+    }
     nsPickStop({ nm:first.nm, id:first.id, label:hub.t, hub: (typeof hubN !== 'undefined' ? { t:hub.t, ns:hubN } : hub), lat:first.lat, lng:first.lng, no:first.no });
   };
   if (NSTOP.all && NSTOP.all.length) return go(NSTOP.all);
@@ -2477,7 +2483,7 @@ function nsTopSave(id, res){
 function nsStopsSync(){
   try {
     const o = JSON.parse(localStorage.getItem(NSTOP.key.replace(/_nearstop$/, '_stops_v1')) || 'null');
-    if (o && o.v && o.v.length) return o.v;
+    if (o && o.full && o.v && o.v.length) return o.v;
   } catch(e){}
   return null;
 }
