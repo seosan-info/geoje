@@ -696,7 +696,7 @@ function renderEvents(){
       if (!evSubMatch(e, state.evt)) return false;
       if (state.evm === 'all' ? evAllMonth(e) !== mo : !e.months.includes(mo)) return false;
       return !q || evHay(e).includes(q);
-    }).sort((a, b) => evEndKey(a) - evEndKey(b) || String(a.name).localeCompare(String(b.name), 'ko'));
+    }).sort((a, b) => (a.near ? 1 : 0) - (b.near ? 1 : 0) || evEndKey(a) - evEndKey(b) || String(a.name).localeCompare(String(b.name), 'ko'));
     if (!items.length) return;
     shownN += items.length;
     parts.push(`<h2 class="mhead"><b>${MONTH_FULL[mo]}</b><span class="mc">${items.length}건</span><span class="mrule"></span></h2>`
@@ -4075,17 +4075,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
    · 상품·가격·링크: https://seosan-info.github.io/hotdeal/deals.json 을 페이지 로드 때
      실시간 조회해 featured 검증 특가(쿠팡 단축 링크·가격·할인율) 중 맥락에 맞는 상품을
      KST 날짜 해시로 매일 자동 회전 선택한다. 실패·로딩 전에는 아래 CTX_DEALS
-     (2026-12-24 10:22 deals.json 기준)로 표시한다.
+     (2026-12-25 06:40 deals.json 기준)로 표시한다.
    · 클릭 집계: site_stats/<지역>/tabs/ctx_{hospital|trip|fest} — 기존 statSend 재사용.
      RTDB 규칙상 새 최상위 키(ctx_deal 등)는 401이라 이미 열려 있는 tabs/* 경로에 쌓는다.
      ?notrack=1 · navigator.webdriver · file: · localStorage 제외는 statOff() 그대로 적용된다. */
 const CTX_DEALS = {
-  clinic: { key:'hospital', name:'세타필 모이스춰라이징 로션 591ml', price:12100, off:51,
-            url:'https://link.coupang.com/a/jfoQUlQm4G', c:'#2f6ea8' },
-  kids:   { key:'trip',     name:'페이퍼플레인키즈 아동 방수 털부츠', price:22660, off:52,
-            url:'https://link.coupang.com/a/jammtk5fAO', c:'#3f7f4f' },
-  events: { key:'fest',     name:'모다까사 한파용 자가발열 극세사 겨울이불', price:26070, off:24,
-            url:'https://link.coupang.com/a/jrb4cFmq5I', c:'#a8450f' }
+  clinic: { key:'hospital', name:'2080 진지발리스 허벌민트 잇몸치약 10개', price:14740, off:51,
+            url:'https://link.coupang.com/a/jb1PxSgFiK', c:'#2f6ea8' },
+  kids:   { key:'trip',     name:'네이쳐러브메레 유아세제 1.3L 8개', price:22700, off:70,
+            url:'https://link.coupang.com/a/jc1NV0gDiS', c:'#3f7f4f' },
+  events: { key:'fest', name:'네스프레소 버츄오 팝 커피머신', price:81000, off:63,
+            url:'https://link.coupang.com/a/jcfTsADAn6', c:'#a8450f' }
 };
 const CTX_LIVE = {};
 const CTX_DEALS_URL = 'https://seosan-info.github.io/hotdeal/deals.json';
