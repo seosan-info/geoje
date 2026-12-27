@@ -913,6 +913,13 @@ def event_ld(e: dict) -> dict:
         o["description"] = e["desc"]
     if e.get("link"):
         o["url"] = e["link"]
+    o["eventStatus"] = "https://schema.org/EventScheduled"
+    org = e.get("organizer") or e.get("org") or e.get("host") or ""
+    if isinstance(org, dict):
+        org = org.get("name") or ""
+    org = str(org).strip() or str(e.get("venue") or e.get("region") or "").strip()
+    if org:
+        o["organizer"] = {"@type": "Organization", "name": org}
     return o
 
 
