@@ -2136,7 +2136,9 @@ function nsItems(path, params){
       const it = j && j.response && j.response.body && j.response.body.items;
       let v = (it && it.item !== undefined) ? it.item : it;
       if (Array.isArray(v)) return v;
-      return (v && typeof v === 'object') ? [v] : [];
+      if (v && typeof v === 'object') return [v];
+      if (j && j.__te && j.__te !== 'NONE') throw new Error('TAGO ' + j.__te);
+      return [];
     });
 }
 /* 동시 요청 수 제한 (TAGO 동시 세션 보호) */
@@ -2812,6 +2814,7 @@ function nsFastNode(nodeId, extra){
     return new Promise(res => setTimeout(res, 400)).then(one);
   }).then(j => {
     if (!j || j.ok !== true) throw new Error('fastest');
+    if (j.__te && j.__te !== 'NONE' && !((j.arvl || []).length) && !((j.buses || []).length) && !((j.parts && j.parts[0] && ((j.parts[0].arvl || []).length || (j.parts[0].buses || []).length)))) throw new Error('fastest ' + j.__te);
     if (j.stale) NSF.staleT = Date.now();   /* Worker v3.4: 캐시 만료 시 직전 정상 정보(stale) */
     const part = (j.parts && j.parts[0]) || { nodeId:nodeId, arvl:(j.arvl || []), buses:(j.buses || []), totalRoutes:0 };
     if (!(extra && extra.offset)){
