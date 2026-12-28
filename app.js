@@ -2852,7 +2852,7 @@ function nsFastNode(nodeId, extra){
   }
   const one = () => __busTxt(nsfUrl(nodeId, city, extra), 6000);
   const p = one().catch(e => {
-    if (!/^HTTP 5/.test(String((e && e.message) || ''))) throw e;   /* 5xx 만 0.4초 뒤 1회 재시도 */
+    if (!/^HTTP 5/.test(String((e && e.message) || '')) || /^HTTP 504/.test(String((e && e.message) || ''))) throw e;   /* 5xx 만 0.4초 뒤 1회 재시도(504 타임아웃은 재시도 없이 폴백) */
     return new Promise(res => setTimeout(res, 400)).then(one);
   }).then(j => {
     if (!j || j.ok !== true) throw new Error('fastest');
@@ -2867,7 +2867,7 @@ function nsFastNode(nodeId, extra){
     if (j.stale){ _r.stale = 1; _r.err = 1; _r.staleTs = (Number(j.ts) || Date.now()); }
     return { res:_r, part:part };
   }).catch(e => {
-    if (/^HTTP 5/.test(String((e && e.message) || ''))){
+    if (/^HTTP 5/.test(String((e && e.message) || '')) && !/^HTTP 504/.test(String((e && e.message) || ''))){
       try { localStorage.setItem('fastest_bad_' + nodeId, String(Date.now())); } catch(_){}
     }
     throw e;
