@@ -1812,6 +1812,216 @@ updateFavButtons();
    · 가까운 정류장 두 곳(같은 이름 = 상행·하행)을 고르고, 각 방면으로 지금 오는
      버스 TOP 3 를 BIS 도착정보 → 실시간 GPS 위치 순으로 채운다.
    · 정류장·노선 정류장 목록은 브라우저에 캐시하고, 30초마다 자동 갱신한다. */
+/* ══ 2026-12-28 공공데이터포털 버스 서버 지연 방어 ═══════════════════════
+   · 6초 타임아웃(AbortController), 0바이트·x-tago-error: PARSE·파싱 실패를 실패로 처리
+   · 정상 수신분은 localStorage 에 장기 보관하고, 실패 시 직전 정상 데이터로 폴백
+   · 정상 데이터도 없으면 무한 '확인 중' 대신 지연 안내 문구 표시 */
+var __BUSST = { fail: 0, ok: 0, lastFail: 0, lastOk: 0, code: '', nodeFail: {}, nodeOk: {} };
+var BUS_DELAY_MSG = '공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요';
+function __busNodeOf(url){
+  try {
+    url = String(url || '');
+    if (url.indexOf('action=fastest') >= 0 && /[?&]offset=(?!0(&|$))/.test(url)) return '';
+    if (url.indexOf('action=fastest') < 0 && url.indexOf('getSttnAcctoArvlPrearngeInfoList') < 0) return '';
+    var m = /[?&]nodeId=([^&]+)/i.exec(url);
+    return m ? decodeURIComponent(m[1]) : '';
+  } catch(e){ return ''; }
+}
+function __busMarkFail(code, nid){
+  __BUSST.fail++; __BUSST.lastFail = Date.now(); __BUSST.code = String(code || '');
+  if (nid) __BUSST.nodeFail[nid] = Date.now();
+}
+function __busMarkOk(nid){
+  __BUSST.ok++; __BUSST.lastOk = Date.now();
+  if (nid) __BUSST.nodeOk[nid] = Date.now();
+}
+function __busDown(ms){ return !!(__BUSST.lastFail && __BUSST.lastFail > __BUSST.lastOk && (Date.now() - __BUSST.lastFail) < (ms || 15000)); }
+function __busNodeFail(nid){
+  return !!(nid && (__BUSST.nodeFail[nid] || 0) > (__BUSST.nodeOk[nid] || 0) && (Date.now() - __BUSST.nodeFail[nid]) < 30000);
+}
+function __nsClockAt(ts){
+  var d = new Date((ts || Date.now()) + 9 * 3600 * 1000);
+  return (d.getUTCHours() < 10 ? '0' : '') + d.getUTCHours() + ':' + (d.getUTCMinutes() < 10 ? '0' : '') + d.getUTCMinutes();
+}
+function __busTopAge(nid){
+  try {
+    if (typeof nsTopAge === 'function') return nsTopAge(nid) || 0;
+    if (typeof nsTopKey === 'function'){ var o = JSON.parse(localStorage.getItem(nsTopKey(nid)) || 'null'); return o ? (Date.now() - o.t) : 0; }
+  } catch(e){}
+  return 0;
+}
+function __busTxt(url, ms){
+  ms = ms || 6000;
+  var _nid = __busNodeOf(url);
+  var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var tm = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, ms) : null;
+  var opt = { cache:'no-store' };
+  if (ctrl) opt.signal = ctrl.signal;
+  return fetch(url, opt).then(function(r){
+    if (!r.ok){
+      if (tm) clearTimeout(tm);
+      var e = new Error('HTTP ' + r.status); e.http = r.status; __busMarkFail('HTTP' + r.status, _nid); throw e;
+    }
+    var te = '', wc = '';
+    try { te = String(r.headers.get('x-tago-error') || ''); } catch(e){}
+    try { wc = String(r.headers.get('x-worker-cache') || ''); } catch(e){}
+    return r.text().then(function(t){
+      if (tm) clearTimeout(tm);
+      if (!t || !t.trim()){
+        var code = (te && te !== 'NONE') ? te : 'EMPTY';
+        var e = new Error('TAGO ' + code); e.empty = 1; e.tago = code; __busMarkFail(code, _nid); throw e;
+      }
+      var j;
+      try { j = JSON.parse(t); }
+      catch(err){ var er = new Error('PARSE'); er.tago = 'PARSE'; __busMarkFail('PARSE', _nid); throw er; }
+      if (te && te !== 'NONE'){ try { j.__te = te; j.__wc = wc; } catch(e){} }
+      __busMarkOk(_nid);
+      return j;
+    });
+  }, function(e){
+    if (tm) clearTimeout(tm);
+    var to = !!(e && (e.name === 'AbortError' || e.abort));
+    var er = new Error(to ? 'TIMEOUT' : 'NET'); er.timeout = to; er.abort = to; er.tago = to ? 'TIMEOUT' : 'NET';
+    __busMarkFail(er.tago, _nid); throw er;
+  });
+}
+function __busCacheBySuffix(suf){
+  try {
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.length < suf.length || k.slice(-suf.length) !== suf) continue;
+      var o = JSON.parse(localStorage.getItem(k) || 'null');
+      if (o && o.v && (o.v.length || (o.v.items && o.v.items.length))) return { v:o.v, t:o.t || 0 };
+    }
+  } catch(e){}
+  return null;
+}
+function __busStopsOld(){
+  var best = null;
+  try {
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || !/_stops_v\d+$/.test(k)) continue;
+      var o = JSON.parse(localStorage.getItem(k) || 'null');
+      if (o && o.full && o.v && o.v.length && (!best || o.v.length > best.length)) best = o.v;
+    }
+  } catch(e){}
+  return best;
+}
+/* 정류장 목록(nsStops) — 실패·부분 수신 시 만료된 정상 캐시라도 폴백 */
+if (typeof nsStops === 'function' && !nsStops.__busW){
+  var __nsStopsRaw = nsStops;
+  nsStops = function(){
+    return __nsStopsRaw.apply(this, arguments).then(function(v){
+      var old = __busStopsOld();
+      if (old && (!v || !v.length || (old.length > v.length && old.length >= 50))) return old;
+      return v || old || [];
+    }, function(e){ var old = __busStopsOld(); if (old) return old; throw e; });
+  };
+  nsStops.__busW = 1;
+}
+/* 노선 정류장 순서(nsRouteStops) — 실패 시 만료된 정상 캐시라도 폴백 */
+if (typeof nsRouteStops === 'function' && !nsRouteStops.__busW){
+  var __nsRouteStopsRaw = nsRouteStops;
+  nsRouteStops = function(rid){
+    return __nsRouteStopsRaw.apply(this, arguments).then(function(v){
+      if (v && v.length) return v;
+      var o = __busCacheBySuffix('_rs_' + rid); return (o && o.v) || v || [];
+    }, function(e){ var o = __busCacheBySuffix('_rs_' + rid); if (o && o.v && o.v.length) return o.v; throw e; });
+  };
+  nsRouteStops.__busW = 1;
+}
+/* 정류장 경유 노선(nsNodeRoutes) — 실패 시 만료된 정상 캐시라도 폴백 */
+if (typeof nsNodeRoutes === 'function' && !nsNodeRoutes.__busW){
+  var __nsNodeRoutesRaw = nsNodeRoutes;
+  nsNodeRoutes = function(id){
+    return __nsNodeRoutesRaw.apply(this, arguments).then(function(v){
+      if (v && v.length) return v;
+      var o = __busCacheBySuffix('_routes_' + id); return (o && o.v) || v || [];
+    }, function(e){ var o = __busCacheBySuffix('_routes_' + id); if (o && o.v && o.v.length) return o.v; throw e; });
+  };
+  nsNodeRoutes.__busW = 1;
+}
+/* 도착 카드 — 지연(실패) 상태면 지난 정상 정보 시각·안내 문구를 함께 표시 */
+if (typeof nsCard === 'function' && !nsCard.__busW){
+  var __nsCardRaw = nsCard;
+  nsCard = function(d, g){
+    var res = d && d.res, items = (res && res.items) || [];
+    var err = !!(res && res.err);
+    if (err && res.loading) res.loading = 0;
+    var html = __nsCardRaw.apply(this, arguments);
+    if (err){
+      try {
+        var lag = items.length
+          ? ('공공데이터포털 버스 서버 지연 중 · ' + __nsClockAt(res.staleTs) + ' 기준 이전 정보')
+          : BUS_DELAY_MSG;
+        var badge = items.length ? '<span class="nbadge wait">지난 정보</span>' : '<span class="nbadge none">지연</span>';
+        html = html.replace(/<span class="nbadge[^"]*">[\s\S]*?<\/span>/, badge);
+        if (items.length){
+          html = html.replace(/<\/article>\s*$/, '<p class="nempty nlag">' + nsEsc(lag) + '</p></article>');
+        } else if (/<p class="(?:nempty|nstop-note)">[\s\S]*?<\/p>/.test(html)){
+          html = html.replace(/<p class="(?:nempty|nstop-note)">[\s\S]*?<\/p>/, '<p class="nempty nlag">' + nsEsc(lag) + '</p>');
+        } else {
+          html = html.replace(/<\/article>\s*$/, '<p class="nempty nlag">' + nsEsc(lag) + '</p></article>');
+        }
+      } catch(e){}
+    }
+    return html;
+  };
+  nsCard.__busW = 1;
+}
+/* 그리기 직전 지연 상태를 판정해 직전 정상값(30분 내)으로 폴백하고, 지연 안내 문구를 붙인다 */
+if (typeof nstopPaint === 'function' && !nstopPaint.__busW){
+  var __nstopPaintRaw = nstopPaint;
+  nstopPaint = function(){
+    try {
+      var dirs = (typeof NSTOP !== 'undefined' && NSTOP.dirs) ? NSTOP.dirs : [];
+      for (var i = 0; i < dirs.length; i++){
+        var d = dirs[i], nid = d && d.node && d.node.id;
+        if (!d || !nid) continue;
+        var r = d.res;
+        if (!r){ r = {}; d.res = r; }
+        if (r.loading) continue;
+        if (r.err){
+          if (r.stale || (r.items && r.items.length)) continue;
+        }
+        if (r.err || __busNodeFail(nid)){
+          var has = !!(r.items && r.items.length);
+          var c = has ? null : nsTopCache(nid, 1800e3);
+          if (c && c.items && c.items.length){
+            var age = __busTopAge(nid);
+            var nr = Object.assign({}, c, { stale:1, err:1, loading:0, staleTs: Date.now() - age });
+            nr.routes = (r.routes && r.routes.length) ? r.routes : (c.routes || []);
+            nr.dirLabel = r.dirLabel || c.dirLabel || '';
+            d.res = nr;
+          } else {
+            d.res = Object.assign({}, r, { err:1, loading:0 });
+            if (!d.res.staleTs) d.res.staleTs = Date.now() - __busTopAge(nid);
+          }
+        }
+      }
+    } catch(e){}
+    var out = __nstopPaintRaw.apply(this, arguments);
+    try {
+      var anyErr = false, anyStale = false, anyClock = '';
+      ((typeof NSTOP !== 'undefined' && NSTOP.dirs) ? NSTOP.dirs : []).forEach(function(d){
+        var r = d && d.res;
+        if (r && r.err){
+          anyErr = true;
+          if (r.items && r.items.length){ anyStale = true; anyClock = anyClock || __nsClockAt(r.staleTs); }
+        }
+      });
+      if (anyErr){
+        var t = document.getElementById('nstopLiveTxt');
+        if (t) t.textContent = anyStale ? ('공공데이터포털 버스 서버 지연 중 · ' + anyClock + ' 기준 이전 정보') : BUS_DELAY_MSG;
+        var b = document.getElementById('nstopLive');
+        if (b) b.classList.add('is-wait');
+      }
+    } catch(e){}
+    return out;
+  };
+  nstopPaint.__busW = 1;
+}
 const NSTOP = {
   api: 'https://seosan-bus.aitalk-private.workers.dev/?path=',
   key: 'geoje_nearstop',
@@ -1921,15 +2131,7 @@ function nsItems(path, params){
   const q = new URLSearchParams();
   for (const k in params) if (params[k] != null) q.set(k, params[k]);
   /* 응답 없는 1개 노선이 전체를 붙잡지 않게 4.5초에 끊는다 */
-  const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-  const ms = (path.indexOf('getSttnNoList') >= 0) ? 18000
-    : (/getSttnThrghRouteList|getRouteAcctoThrghSttnList/.test(path) ? 10000 : 4500);   /* 정류장 전체 목록은 길게, 개별 노선은 짧게 */
-  const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(e){} }, ms) : null;
-  const opt = { cache:'no-store' };
-  if (ctrl) opt.signal = ctrl.signal;
-  return fetch(NSTOP.api + path + '&' + q.toString() + '&_=' + Date.now(), opt)
-    .then(r => { if (tm) clearTimeout(tm); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
-      e => { if (tm) clearTimeout(tm); throw e; })
+  return __busTxt(NSTOP.api + path + '&' + q.toString() + '&_=' + Date.now(), 6000)
     .then(j => {
       const it = j && j.response && j.response.body && j.response.body.items;
       let v = (it && it.item !== undefined) ? it.item : it;
@@ -1959,7 +2161,7 @@ function nsStops(){
     const raw = localStorage.getItem('geoje_stops_v1');
     if (raw){
       const o = JSON.parse(raw);
-      if (o && o.full && o.v && o.v.length && Date.now() - o.t < 12 * 3600 * 1000) return Promise.resolve(o.v);
+      if (o && o.full && o.v && o.v.length && Date.now() - o.t < 30 * 24 * 3600 * 1000) return Promise.resolve(o.v);
     }
   } catch(e){}
   const one = (pg, tryN) => nsItems('BusSttnInfoInqireService/getSttnNoList', { cityCode:NS_CITY, numOfRows:1000, pageNo:pg })
@@ -1991,7 +2193,7 @@ function nsRouteStops(rid){
     const raw = localStorage.getItem(key);
     if (raw){
       const o = JSON.parse(raw);
-      if (o && o.v && Date.now() - o.t < 6 * 3600 * 1000) return Promise.resolve(o.v);
+      if (o && o.v && Date.now() - o.t < 7 * 24 * 3600 * 1000) return Promise.resolve(o.v);
     }
   } catch(e){}
   return nsItems('BusRouteInfoInqireService/getRouteAcctoThrghSttnList', { cityCode:NS_CITY, routeId:rid, numOfRows:400 })
@@ -2084,8 +2286,8 @@ function nsPickStop(st){
     nstopLoad(false);
     nstopStart();
   }).catch(() => {
-    nsBar('정류장 정보를 불러오지 못했습니다', true);
-    if (box) box.innerHTML = '<p class="nstop-empty">정류장 정보를 불러오지 못했습니다. '
+    nsBar('공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요', true);
+    if (box) box.innerHTML = '<p class="nstop-empty">공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요. '
       + '<button type="button" class="nstop-link" data-ns-retry>내 위치로 찾기</button></p>';
   });
 }
@@ -2109,7 +2311,7 @@ function nsSearchPaint(){
   sr.innerHTML = '<li class="nsmsg">정류장 목록을 불러오는 중…</li>';
   sr.classList.add('on');
   nsStops().then(all => { NSTOP.all = all; if (q.value) paint(all); })
-    .catch(() => { sr.innerHTML = '<li class="nsmsg">정류장 목록을 불러오지 못했습니다. 잠시 뒤 다시 입력해 주세요.</li>'; });
+    .catch(() => { sr.innerHTML = '<li class="nsmsg">공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요.</li>'; });
 }
 function nsSearchClose(){
   const sr = document.getElementById('nstopSr');
@@ -2171,7 +2373,7 @@ function nsHubPick(i, retry){
   if (NSTOP.all && NSTOP.all.length) return go(NSTOP.all);
   nsBar('‘' + hub.t + '’ 정류장을 찾는 중…', true);
   nsStops().then(go)
-    .catch(() => { nsBar('정류장 목록을 불러오지 못했습니다 · 잠시 뒤 다시 눌러 주세요', true); });
+    .catch(() => { nsBar('공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요', true); });
 }
 /* ── 위치 조회 · 차단 안내 알람 ────────────────────────────────────
    자동 진입과 '📍 내 위치로 찾기' 버튼이 같은 nsGeoRun 을 쓴다.
@@ -2454,8 +2656,8 @@ function nstopNearby(lat, lng, silent, note){
     nstopLoad(false);
     nstopStart();
   }).catch(() => {
-    nsBar('정류장 정보를 불러오지 못했습니다', true);
-    if (box) box.innerHTML = '<p class="nstop-empty">가까운 정류장 정보를 불러오지 못했습니다. '
+    nsBar('공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요', true);
+    if (box) box.innerHTML = '<p class="nstop-empty">공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요. '
       + '<button type="button" class="nstop-link" data-ns-retry>다시 찾기</button></p>';
   });
 }
@@ -2490,7 +2692,7 @@ function nsStopsSync(){
 function nsNodeRoutesSync(id){
   try {
     const o = JSON.parse(localStorage.getItem(NSTOP.key + '_routes_' + id) || 'null');
-    if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600e3) return o.v;
+    if (o && o.v && o.v.length && Date.now() - o.t < 7 * 24 * 3600e3) return o.v;
   } catch(e){}
   return [];
 }
@@ -2498,7 +2700,7 @@ function nsNodeRoutes(id){
   const key = NSTOP.key + '_routes_' + id;
   try {
     const o = JSON.parse(localStorage.getItem(key) || 'null');
-    if (o && o.v && o.v.length && Date.now() - o.t < 12 * 3600e3) return Promise.resolve(o.v);
+    if (o && o.v && o.v.length && Date.now() - o.t < 7 * 24 * 3600e3) return Promise.resolve(o.v);
   } catch(e){}
   return nsItems('BusSttnInfoInqireService/getSttnThrghRouteList', { cityCode:NS_CITY, nodeid:id, numOfRows:60 })
     .then(list => {
@@ -2604,17 +2806,7 @@ function nsFastNode(nodeId, extra){
       if (bad && Date.now() - bad < NSF_BAD_TTL) return Promise.reject(new Error('fastest skip'));
     } catch(e){}
   }
-  const one = () => {
-    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const tm = ctrl ? setTimeout(() => { try { ctrl.abort(); } catch(e){} }, 45000) : null;
-    const opt = { cache:'no-store' };
-    if (ctrl) opt.signal = ctrl.signal;
-    return fetch(nsfUrl(nodeId, city, extra), opt).then(r => {
-      if (tm) clearTimeout(tm);
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    }, e => { if (tm) clearTimeout(tm); throw e; });
-  };
+  const one = () => __busTxt(nsfUrl(nodeId, city, extra), 6000);
   const p = one().catch(e => {
     if (!/^HTTP 5/.test(String((e && e.message) || ''))) throw e;   /* 5xx 만 0.4초 뒤 1회 재시도 */
     return new Promise(res => setTimeout(res, 400)).then(one);
@@ -2626,7 +2818,9 @@ function nsFastNode(nodeId, extra){
       /* 다음 노선 묶음 위치 — nsFastMore 가 이어받아 병합한다 */
       NSF.next[nodeId] = (part.nextOffset == null) ? null : Number(part.nextOffset);
     }
-    return { res:nsfRes(nodeId, part), part:part };
+    const _r = nsfRes(nodeId, part);
+    if (j.stale){ _r.stale = 1; _r.err = 1; _r.staleTs = (Number(j.ts) || Date.now()); }
+    return { res:_r, part:part };
   }).catch(e => {
     if (/^HTTP 5/.test(String((e && e.message) || ''))){
       try { localStorage.setItem('fastest_bad_' + nodeId, String(Date.now())); } catch(_){}
@@ -2887,8 +3081,9 @@ function nstopLoad(silent, peek){
   setTimeout(function(){
     if (_req !== NSTOP.reqId || !NSTOP.busy) return;
     NSTOP.busy = false; NSTOP.at = nsClock();
+    try { (NSTOP.dirs || []).forEach(function(d){ if (d.res && d.res.loading) d.res = Object.assign({}, d.res, { loading:0, err:1 }); }); } catch(e){}
     if (document.getElementById('nstopBody')) nstopPaint();
-  }, 8000);
+    }, 8000);
 }
 
 function nstopPick(i){
@@ -3310,8 +3505,7 @@ function bmOpen(no){
 /* 정적 routes.json에 없는 노선 → TAGO에서 정류장·방향을 즉석 조회 (111·732 등) */
 const BM_API = 'https://seosan-bus.aitalk-private.workers.dev/';
 function bmTago(p){
-  return fetch(BM_API + '?path=' + p + '&_=' + Date.now(), { cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  return __busTxt(BM_API + '?path=' + p + '&_=' + Date.now(), 6000);
 }
 function bmItems(j){
   const it = j && j.response && j.response.body && j.response.body.items && j.response.body.items.item;
@@ -3350,7 +3544,7 @@ function bmDynRoute(no){
     .catch(() => {
       if (!RM.on || RM.no !== num) return;
       bmSub.textContent = '';
-      bmStops.innerHTML = '<li><span class="sq"></span><span class="snm">이 노선의 정류장 자료를 찾지 못했습니다. 실시간 버스 위치만 지도에 표시합니다.</span><span class="sno"></span></li>';
+      bmStops.innerHTML = '<li><span class="sq"></span><span class="snm">공공데이터포털 버스 서버 지연 중일 수 있습니다 · 노선 정류장 자료를 찾지 못했습니다. 실시간 버스 위치만 지도에 표시합니다.</span><span class="sno"></span></li>';
     });
 }
 function bmReset(){
@@ -3460,8 +3654,7 @@ function rlStops(rid){
   if (!rid) return Promise.resolve(null);
   const hit = RLOC.stops[rid];
   if (hit) return hit;
-  const p = fetch(RLOC.path + 'BusRouteInfoInqireService/getRouteAcctoThrghSttnList&cityCode=' + NS_CITY + '&routeId=' + encodeURIComponent(rid) + '&numOfRows=300&pageNo=1&_=' + Date.now(), { cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  const p = __busTxt(RLOC.path + 'BusRouteInfoInqireService/getRouteAcctoThrghSttnList&cityCode=' + NS_CITY + '&routeId=' + encodeURIComponent(rid) + '&numOfRows=300&pageNo=1&_=' + Date.now(), 6000)
     .then(j => bmItems(j).map(s => ({ ord: Math.round(+s.nodeord), nm: String(s.nodenm || ''), lat: +s.gpslati, lng: +s.gpslong, id: s.nodeid }))
       .filter(s => isFinite(s.lat) && isFinite(s.lng) && isFinite(s.ord)).sort((a, b) => a.ord - b.ord))
     .catch(() => { delete RLOC.stops[rid]; return null; });
@@ -3574,8 +3767,7 @@ function rlRender(items, byId){
 function rlLoad(no){
   if (!RM.on || RM.no !== no) return;
   const seq = ++RLOC.seq;
-  fetch(RLOC.api + encodeURIComponent(no) + '&_=' + Date.now(), { cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  __busTxt(RLOC.api + encodeURIComponent(no) + '&_=' + Date.now(), 6000)
     .then(j => {
       if (seq !== RLOC.seq || !RM.on || RM.no !== no) return;
       const items = Array.isArray(j && j.items) ? j.items : [];
@@ -3593,7 +3785,7 @@ function rlLoad(no){
     .catch(() => {
       if (seq !== RLOC.seq || !RM.on || RM.no !== no) return;
       nvDrop(RLOC.busMarks); RLOC.busMarks = [];
-      rlStatus('err', '실시간 버스 위치를 불러오지 못했습니다 <span style="color:#9c7226">· 잠시 후 다시 시도합니다</span>', '');
+      rlStatus('err', '공공데이터포털 버스 서버 지연 중 · 잠시 후 다시 눌러 주세요 <span style="color:#9c7226">· 잠시 후 다시 시도합니다</span>', '');
     });
 }
 function rlStart(no){
