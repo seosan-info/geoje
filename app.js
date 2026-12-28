@@ -1896,6 +1896,19 @@ function __busCacheBySuffix(suf){
   } catch(e){}
   return null;
 }
+function __busStopsFailUi(){
+  try {
+    var box = document.getElementById('nstopBody');
+    if (!box) return;
+    if (box.querySelector('.nrow')) return;
+    if (box.innerHTML.indexOf(BUS_DELAY_MSG) >= 0) return;
+    box.innerHTML = '<p class="nstop-empty">' + BUS_DELAY_MSG + '</p>';
+    var t = document.getElementById('nstopLiveTxt');
+    if (t) t.textContent = BUS_DELAY_MSG;
+    var b = document.getElementById('nstopLive');
+    if (b) b.classList.add('is-wait');
+  } catch(e){}
+}
 function __busStopsOld(){
   var best = null;
   try {
@@ -1908,17 +1921,32 @@ function __busStopsOld(){
   } catch(e){}
   return best;
 }
-/* 정류장 목록(nsStops) — 실패·부분 수신 시 만료된 정상 캐시라도 폴백 */
+/* 정류장 목록(nsStops) — 실패·부분 수신 시 만료된 정상 캐시라도 폴백, 캐시도 없으면 지연 안내 */
 if (typeof nsStops === 'function' && !nsStops.__busW){
   var __nsStopsRaw = nsStops;
   nsStops = function(){
     return __nsStopsRaw.apply(this, arguments).then(function(v){
       var old = __busStopsOld();
       if (old && (!v || !v.length || (old.length > v.length && old.length >= 50))) return old;
+      if (!v || !v.length){ __BUSST.stopsFail = Date.now(); __busStopsFailUi(); }
       return v || old || [];
-    }, function(e){ var old = __busStopsOld(); if (old) return old; throw e; });
+    }, function(e){
+      var old = __busStopsOld(); if (old) return old;
+      __BUSST.stopsFail = Date.now(); __busStopsFailUi();
+      throw e;
+    });
   };
   nsStops.__busW = 1;
+}
+/* 정류장 목록이 없을 때 임시 카드('도착정보 없음') 대신 지연 안내를 보여 준다 */
+if (typeof nsProvisional === 'function' && !nsProvisional.__busW){
+  var __nsProvisionalRaw = nsProvisional;
+  nsProvisional = function(){
+    var out = __nsProvisionalRaw.apply(this, arguments);
+    try { if (__busDown(30000) || (__BUSST.stopsFail && Date.now() - __BUSST.stopsFail < 30000)) __busStopsFailUi(); } catch(e){}
+    return out;
+  };
+  nsProvisional.__busW = 1;
 }
 /* 노선 정류장 순서(nsRouteStops) — 실패 시 만료된 정상 캐시라도 폴백 */
 if (typeof nsRouteStops === 'function' && !nsRouteStops.__busW){
@@ -1941,6 +1969,20 @@ if (typeof nsNodeRoutes === 'function' && !nsNodeRoutes.__busW){
     }, function(e){ var o = __busCacheBySuffix('_routes_' + id); if (o && o.v && o.v.length) return o.v; throw e; });
   };
   nsNodeRoutes.__busW = 1;
+}
+/* 직전 정상 도착 스냅샷 보호 — 빈 결과로 좋은 스냅샷을 덮어쓰지 않는다 */
+if (typeof nsTopSave === 'function' && !nsTopSave.__busW){
+  var __nsTopSaveRaw = nsTopSave;
+  nsTopSave = function(id, res){
+    try {
+      if (!(res && res.items && res.items.length) && !(res && res.err)){
+        var old = nsTopCache(id, null);
+        if (old && old.items && old.items.length) return;
+      }
+    } catch(e){}
+    return __nsTopSaveRaw.apply(this, arguments);
+  };
+  nsTopSave.__busW = 1;
 }
 /* 도착 카드 — 지연(실패) 상태면 지난 정상 정보 시각·안내 문구를 함께 표시 */
 if (typeof nsCard === 'function' && !nsCard.__busW){
