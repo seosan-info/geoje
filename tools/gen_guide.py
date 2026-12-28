@@ -898,9 +898,53 @@ def period_dates(e):
     return parse_period(e)
 
 
+_EVENT_ONGOING_WORDS = ("~", "부터", "상시", "상설", "연중", "계속", "매주", "매월", "매일",
+                        "미정", "오픈런", "협의", "진행", "기간")
+
+
+def _event_end_date(e, s, en):
+    """endDate 보완(2026-12-28 GSC 비심각 제안) — 원천에 종료일이 분명할 때만 채운다.
+
+    1) 정규화 종료일 필드 b(YYYY-MM-DD)가 시작일 이후면 그 값(파서가 놓친 b 보완)
+    2) period 에 날짜가 하나뿐(startDate 와 같은 날)이고 기간·미정 표시가 없으면
+       당일 행사(또는 '…까지' 종료일)로 보고 endDate = startDate
+    판단이 모호하면 지어내지 않고 그대로(미기재) 둔다.
+    """
+    if en and (not s or en >= s):
+        return en
+    if not s:
+        return en
+    b = str(e.get("b") or "").strip() if isinstance(e, dict) else ""
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", b) and b >= s:
+        return b
+    p = e.get("period") if isinstance(e, dict) else e
+    if not p:
+        return en
+    t = re.sub(r"\([월화수목금토일]\)", "", str(p)).strip()
+    t = re.sub(r"\d{1,2}:\d{2}\s*(?:~\s*(?:\d{1,2}:\d{2})?)?", " ", t)  # 시간 표기(~)는 기간이 아니다
+    if any(w in t for w in _EVENT_ONGOING_WORDS):
+        return en
+    m = re.search(r"(?<!\d)(\d{2,4})\s*[-.]\s*(\d{1,2})\s*[-.]\s*(\d{1,2})(?!\d)", t)
+    if not m:
+        return en
+    y, mo, d = int(m.group(1)), int(m.group(2)), int(m.group(3))
+    if y < 100:
+        y += 2000
+    if not (1 <= mo <= 12 and 1 <= d <= 31):
+        return en
+    if f"{y:04d}-{mo:02d}-{d:02d}" != s:
+        return en
+    rest = t[:m.start()] + " " + t[m.end():]
+    rest = re.sub(r"\(\s*1\s*일\s*\)|(?<!\d)1\s*일", " ", rest)  # '(1일)'은 당일 표기
+    if re.search(r"\d", rest):
+        return en
+    return s
+
+
 def event_ld(e: dict) -> dict:
     o = {"@type": "Event", "name": e.get("name") or ""}
     s, en = period_dates(e)
+    en = _event_end_date(e, s, en)
     if s:
         o["startDate"] = s
     if en and (not s or en >= s):
@@ -920,6 +964,9 @@ def event_ld(e: dict) -> dict:
     org = str(org).strip() or str(e.get("venue") or e.get("region") or "").strip()
     if org:
         o["organizer"] = {"@type": "Organization", "name": org}
+        _ou = str(e.get("link") or e.get("url") or "").strip()
+        if re.match(r"^https?://", _ou):
+            o["organizer"]["url"] = _ou
     return o
 
 
