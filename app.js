@@ -4312,17 +4312,17 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
    · 상품·가격·링크: https://seosan-info.github.io/hotdeal/deals.json 을 페이지 로드 때
      실시간 조회해 featured 검증 특가(쿠팡 단축 링크·가격·할인율) 중 맥락에 맞는 상품을
      KST 날짜 해시로 매일 자동 회전 선택한다. 실패·로딩 전에는 아래 CTX_DEALS
-     (2026-12-29 06:20 deals.json 기준)로 표시한다.
+     (2026-12-30 06:20 deals.json 기준)로 표시한다.
    · 클릭 집계: site_stats/<지역>/tabs/ctx_{hospital|trip|fest} — 기존 statSend 재사용.
      RTDB 규칙상 새 최상위 키(ctx_deal 등)는 401이라 이미 열려 있는 tabs/* 경로에 쌓는다.
      ?notrack=1 · navigator.webdriver · file: · localStorage 제외는 statOff() 그대로 적용된다. */
 const CTX_DEALS = {
   clinic: { key:'hospital', name:'미샤 수퍼아쿠아 클렌징폼 200ml 2개', price:9040, off:55,
             url:'https://link.coupang.com/a/i9GhBqkaPc', c:'#2f6ea8' },
-  kids:   { key:'trip',     name:'페이퍼플레인키즈 아동 방수 털부츠', price:22660, off:52,
-            url:'https://link.coupang.com/a/jammtk5fAO', c:'#3f7f4f' },
-  events: { key:'fest', name:'네스프레소 버츄오 팝 커피머신', price:81000, off:63,
-            url:'https://link.coupang.com/a/jcfTsADAn6', c:'#a8450f' }
+  kids:   { key:'trip',     name:'핑크퐁 한글버스', price:34110, off:43,
+            url:'https://link.coupang.com/a/i9tlU3oeAK', c:'#3f7f4f' },
+  events: { key:'fest', name:'아웃팅 풍성 빽빽 크리스마스 트리 1.5m', price:27040, off:55,
+            url:'https://link.coupang.com/a/i7yK8TDKiy', c:'#a8450f' }
 };
 const CTX_LIVE = {};
 const CTX_DEALS_URL = 'https://seosan-info.github.io/hotdeal/deals.json';
