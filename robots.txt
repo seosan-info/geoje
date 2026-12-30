@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://seosan-info.github.io/geoje/sitemap.xml
+Sitemap: https://today-local.com/geoje/sitemap.xml

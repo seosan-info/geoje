@@ -9,7 +9,7 @@
     python3 tools/gen_guide.py --check         # 생성만 하고 검증(200·본문길이·h1·JSON-LD)까지
     python3 tools/gen_guide.py --dry-run       # 파일 쓰지 않고 계획만 출력
 
-통합 허브(seosan-info.github.io, jeonbuk)에서는:
+통합 허브(today-local.com, jeonbuk)에서는:
     python3 tools/gen_guide.py --hub           # tools/guide_regions.json 으로 허브 /guide/ 생성
     python3 tools/gen_guide.py --hub --sites-dir ../   # 지역 사이트 사본을 읽어 guide_regions.json 갱신
 """
@@ -288,7 +288,7 @@ def site_info(repo: Path, data: dict) -> dict:
             label = label[: -len(suf)].strip()
     dm = re.search(r'<meta name="description" content="(.*?)"', src, re.S)
     about = esc(re.sub(r"\s+", " ", dm.group(1)).strip()) if dm else ""
-    base = f"https://seosan-info.github.io/{repo.name}/"
+    base = f"https://today-local.com/{repo.name}/"
     sp = repo / "sitemap.xml"
     if sp.is_file():
         lm = re.search(r"<loc>(.*?)</loc>", sp.read_text(encoding="utf-8"))
@@ -2267,7 +2267,7 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
     src = (repo / "index.html").read_text(encoding="utf-8")
     m = re.search(r"<title>(.*?)</title>", src, re.S)
     label = re.sub(r"\s+", " ", m.group(1)).strip().split("|")[0].strip()
-    base = f"https://seosan-info.github.io/{repo.name}/" if repo.name != "seosan-info.github.io" else "https://seosan-info.github.io/"
+    base = f"https://today-local.com/{repo.name}/" if repo.name != "seosan-info.github.io" else "https://today-local.com/"
     path = "guide/"
     tot = Counter()
     for r in regions:
@@ -2284,7 +2284,7 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
         body.append(f"<th>{esc(lbl.split(' ',1)[-1])}</th>")
     body.append("</tr></thead><tbody>")
     for r in regions:
-        u = f"https://seosan-info.github.io/{r['repo']}/"
+        u = f"https://today-local.com/{r['repo']}/"
         body.append(f'<tr><td class="cell"><a href="{u}guide/"><b>{esc(r["name"])}</b></a></td>')
         for k, _, _ in TAB_DEF:
             v = r["counts"].get(k)
@@ -2297,7 +2297,7 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
     body.append("</tbody></table></div>")
     body.append('<h2>지역별로 보기</h2>')
     for r in regions:
-        u = f"https://seosan-info.github.io/{r['repo']}/"
+        u = f"https://today-local.com/{r['repo']}/"
         cnts = " · ".join(
             f"{lbl.split(' ',1)[-1]} {fmt(r['counts'][k])}" for k, lbl, _ in TAB_DEF
             if r["counts"].get(k) and k != "bus"
@@ -2315,7 +2315,7 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
             continue
         body.append(f"<h3>{esc(lbl)} — {esc(kr)}</h3>")
         body.append('<p class="links">' + "".join(
-            f'<a href="https://seosan-info.github.io/{r["repo"]}/guide/{k}/">{esc(r["name"])}</a>' for r in arr) + "</p>")
+            f'<a href="https://today-local.com/{r["repo"]}/guide/{k}/">{esc(r["name"])}</a>' for r in arr) + "</p>")
     ld = [
         breadcrumb_ld(None, [(label, base), ("지역별 가이드", base + path)]),
         {
@@ -2324,7 +2324,7 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
             "name": h1,
             "url": base + path,
             "hasPart": [{"@type": "WebPage", "name": r["name"],
-                         "url": f"https://seosan-info.github.io/{r['repo']}/guide/"} for r in regions],
+                         "url": f"https://today-local.com/{r['repo']}/guide/"} for r in regions],
         },
     ]
     fake = type("S", (), {})()
@@ -2334,7 +2334,7 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
     fake.updated = ""
     fake.tab_title = lambda k: dict((a, b) for a, b, _ in TAB_DEF)[k]
     foot = [(f"🏠 {label} 통합 허브", base)] + \
-           [(r["name"], f"https://seosan-info.github.io/{r['repo']}/guide/") for r in regions[:12]]
+           [(r["name"], f"https://today-local.com/{r['repo']}/guide/") for r in regions[:12]]
     html_text = render_page(fake, path, title, desc, h1, lead, "\n".join(body), ld,
                             nav_items=(), foot_items=foot, back=base)
     write_page(repo, path, html_text, dry=dry)

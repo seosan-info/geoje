@@ -1621,7 +1621,7 @@ function renderFav(){
    쿠팡 파트너스 API 호출은 0회라 방문자 수와 무관하게 한도 걱정이 없고,
    값은 매시 갱신되는 최신 핫딜 그대로다. 실패해도 기존 화면은 그대로 둔다. */
 const HOTDEAL_JSON = 'https://today-local.com/hotdeal/deals.json';
-const HOTDEAL_URL  = 'https://seosan-info.github.io/hotdeal/';
+const HOTDEAL_URL  = 'https://today-local.com/hotdeal/';
 /* 앱 모드(홈 화면에 추가해서 연 경우)에서만 hotdeal/?app=1 로 보낸다.
    그 페이지에서만 카드가 intent:// 로 쿠팡 앱에 바로 넘어가고,
    일반 브라우저 접속은 지금처럼 쿠팡 링크로 바로 간다. */
@@ -1688,7 +1688,7 @@ function hdPaint(){
   el.count.innerHTML = `<span class="where">🔥 실시간핫딜</span> <b>${HD_ITEMS ? Math.min(n, HD_SHOW) : '·'}</b>개 상품`;
   if (n){
     const head = `<div class="hd-head"><div class="hd-head-t">🛒 오늘의 쿠팡 최저가</div>`
-      + `<a class="hd-head-quiz" href="https://seosan-info.github.io/free-quiz/" aria-label="오늘의 무료 공짜 퀴즈·응모 보기">🎁 무료퀴즈 →</a>`
+      + `<a class="hd-head-quiz" href="https://today-local.com/free-quiz/" aria-label="오늘의 무료 공짜 퀴즈·응모 보기">🎁 무료퀴즈 →</a>`
       + `<a class="hd-head-more" href="${hdHome()}" target="_blank" rel="noopener noreferrer">전체 ${HD_TOTAL || n}개<span class="hd-more-b"> 보기</span> →</a></div>`;
     el.list.innerHTML = `<div class="hd-box">${head}${hdNote()}<div class="hd-list">${HD_ITEMS.slice(0, HD_SHOW).map(hdCard).join('')}</div></div>` + hdTail();
     return;
@@ -3893,7 +3893,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
   var DEF = {
     deal: { icon:'🔥', title:'실시간 쿠팡 특가 한눈에 보기', badge:'매일 바뀌는 특가',
             desc:'로켓배송·오늘만 특가를 한 페이지에 모아 둡니다. 상품과 가격은 실시간으로 바뀝니다.',
-            go:'실시간 특가 보기', href:'https://seosan-info.github.io/hotdeal/' }
+            go:'실시간 특가 보기', href:'https://today-local.com/hotdeal/' }
   };
   function infeedCardHTML(kind){
     var d = DEF[kind];
@@ -3980,7 +3980,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
     var meOn = /[?&]me=1/.test(location.search) || (typeof statOff === 'function' && statOff());
     if (meOn) {
       var b = document.getElementById('hubBtn');
-      if (b) b.href = 'https://seosan-info.github.io/gyeongnam/?me=1';
+      if (b) b.href = 'https://today-local.com/gyeongnam/?me=1';
     }
   } catch(e){}
 })();
