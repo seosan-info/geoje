@@ -941,7 +941,113 @@ def _event_end_date(e, s, en):
     return s
 
 
-def event_ld(e: dict) -> dict:
+# Event JSON-LD 보완(2026-12-30 GSC 비심각 제안: description·location.address·offers) —
+# 원천 자료에 있는 사실만 쓴다. 출연진(performer)·포스터(image)는 원천 필드가 없어 넣지 않는다.
+_ADDR_REGION_MAP = (
+    ("서울특별시", "서울특별시"), ("부산광역시", "부산광역시"), ("대구광역시", "대구광역시"),
+    ("인천광역시", "인천광역시"), ("광주광역시", "광주광역시"), ("대전광역시", "대전광역시"),
+    ("울산광역시", "울산광역시"), ("세종특별자치시", "세종특별자치시"), ("경기도", "경기도"),
+    ("강원특별자치도", "강원특별자치도"), ("강원도", "강원특별자치도"),
+    ("충청북도", "충청북도"), ("충청남도", "충청남도"),
+    ("전북특별자치도", "전북특별자치도"), ("전라북도", "전북특별자치도"),
+    ("전라남도", "전라남도"), ("경상북도", "경상북도"), ("경상남도", "경상남도"),
+    ("제주특별자치도", "제주특별자치도"), ("제주도", "제주특별자치도"),
+    ("서울", "서울특별시"), ("부산", "부산광역시"), ("대구", "대구광역시"), ("인천", "인천광역시"),
+    ("광주", "광주광역시"), ("대전", "대전광역시"), ("울산", "울산광역시"), ("세종", "세종특별자치시"),
+    ("경기", "경기도"), ("강원", "강원특별자치도"), ("충북", "충청북도"), ("충남", "충청남도"),
+    ("전북", "전북특별자치도"), ("전남", "전라남도"), ("경북", "경상북도"), ("경남", "경상남도"),
+    ("제주", "제주특별자치도"),
+)
+_EVENT_FREE_RE = re.compile(r"^(?:전석|입장|관람|참가비?|관람료)?\s*무료(?:\s*(?:입장|관람|관람료|참가|참가비|석))?\s*(?:\([^)]*\))?$")
+_EVENT_PRICE_RE = re.compile(r"^(?:전석\s*)?(\d{1,3}(?:,\d{3})+|\d+)\s*원$")
+
+
+def _addr_region(street: str) -> str:
+    """도로명 주소 맨 앞의 시·도 표기를 정식 명칭으로 돌려준다(모르면 빈 문자열)."""
+    a = str(street or "").strip()
+    for short, full in _ADDR_REGION_MAP:
+        if a == short or a.startswith(short + " "):
+            return full
+    return ""
+
+
+def _event_address(e: dict, venue_addr=None):
+    """원천에 근거가 있을 때만 PostalAddress 를 만든다(주소를 지어내지 않는다).
+
+    1) 원천 address 가 있으면 streetAddress (+ 시·도가 분명하면 addressRegion)
+    2) 없고, 같은 사이트의 다른 행사에서 같은 venue 에 붙은 주소가 하나뿐이면 그 주소
+    3) 도로명 주소가 없으면 원천 region(예: '부산 해운대구')만 addressRegion/addressLocality 로
+    """
+    street = str(e.get("address") or "").strip()
+    if not street and venue_addr:
+        street = venue_addr.get(str(e.get("venue") or "").strip(), "") or ""
+    if street:
+        a = {"@type": "PostalAddress", "streetAddress": street, "addressCountry": "KR"}
+        reg = _addr_region(street)
+        if reg:
+            a["addressRegion"] = reg
+        return a
+    region = str(e.get("region") or "").strip()
+    if region:
+        a = {"@type": "PostalAddress", "addressCountry": "KR"}
+        toks = region.split()
+        if len(toks) >= 2:
+            a["addressRegion"] = toks[0]
+            a["addressLocality"] = " ".join(toks[1:])
+        else:
+            a["addressLocality"] = toks[0]
+        return a
+    return None
+
+
+def _event_desc(e: dict) -> str:
+    """원천 desc 가 없으면 원천 항목(장소·기간·시간·요금·관람)만 나열한 요약을 만든다."""
+    d = str(e.get("desc") or "").strip()
+    if d:
+        return d
+    parts = []
+    venue = str(e.get("venue") or "").strip()
+    hall = str(e.get("hall") or "").strip()
+    place = venue + (f" {hall}" if hall and hall not in venue else "")
+    if place:
+        parts.append("장소: " + place)
+    if str(e.get("period") or "").strip():
+        parts.append("기간: " + str(e["period"]).strip())
+    if str(e.get("time") or "").strip():
+        parts.append("시간: " + str(e["time"]).strip())
+    if str(e.get("fee") or "").strip():
+        parts.append("요금: " + str(e["fee"]).strip())
+    if str(e.get("age") or "").strip():
+        parts.append("관람: " + str(e["age"]).strip())
+    if not parts:
+        return ""
+    name = str(e.get("name") or "").strip()
+    body = " · ".join(parts)
+    return (name + ". " + body) if name else body
+
+
+def _event_offers(e: dict):
+    """원천 fee 가 '무료' 또는 단일 금액일 때만 Offer 를 만든다(복합·변동·미정 요금은 제외)."""
+    fee = str(e.get("fee") or "").strip()
+    if not fee:
+        return None
+    price = None
+    if _EVENT_FREE_RE.match(fee):
+        price = "0"
+    else:
+        m = _EVENT_PRICE_RE.match(fee)
+        if m:
+            price = m.group(1).replace(",", "")
+    if price is None:
+        return None
+    o = {"@type": "Offer", "price": price, "priceCurrency": "KRW"}
+    u = str(e.get("link") or "").strip()
+    if re.match(r"^https?://", u):
+        o["url"] = u
+    return o
+
+
+def event_ld(e: dict, venue_addr=None) -> dict:
     o = {"@type": "Event", "name": e.get("name") or ""}
     s, en = period_dates(e)
     en = _event_end_date(e, s, en)
@@ -950,11 +1056,13 @@ def event_ld(e: dict) -> dict:
     if en and (not s or en >= s):
         o["endDate"] = en
     loc = {"@type": "Place", "name": e.get("venue") or e.get("region") or ""}
-    if e.get("address"):
-        loc["address"] = {"@type": "PostalAddress", "streetAddress": e["address"], "addressCountry": "KR"}
+    _addr = _event_address(e, venue_addr)
+    if _addr:
+        loc["address"] = _addr
     o["location"] = loc
-    if e.get("desc"):
-        o["description"] = e["desc"]
+    _desc = _event_desc(e)
+    if _desc:
+        o["description"] = _desc
     if e.get("link"):
         o["url"] = e["link"]
     o["eventStatus"] = "https://schema.org/EventScheduled"
@@ -967,6 +1075,9 @@ def event_ld(e: dict) -> dict:
         _ou = str(e.get("link") or e.get("url") or "").strip()
         if re.match(r"^https?://", _ou):
             o["organizer"]["url"] = _ou
+    _offers = _event_offers(e)
+    if _offers:
+        o["offers"] = _offers
     return o
 
 
@@ -1386,7 +1497,19 @@ def build_event_page(site: Site, tabs: list):
     if not items:
         body.append('<p class="note">이 사이트에는 해당 자료가 아직 없습니다.</p>')
     with_dates = [e for e in items if period_dates(e)[0]]
-    ld = itemlist_ld(h1, site.base + path, with_dates, event_ld)
+    # 같은 이름의 장소(venue)에 다른 행사에서 붙은 주소가 하나뿐이면 그 주소를 쓴다(원천 근거).
+    venue_addr = {}
+    for _e in items:
+        _v = str(_e.get("venue") or "").strip()
+        _a = str(_e.get("address") or "").strip()
+        if not _v or not _a:
+            continue
+        if _v in venue_addr and venue_addr[_v] != _a:
+            venue_addr[_v] = ""
+        elif _v not in venue_addr:
+            venue_addr[_v] = _a
+    venue_addr = {k: v for k, v in venue_addr.items() if v}
+    ld = itemlist_ld(h1, site.base + path, with_dates, lambda e: event_ld(e, venue_addr))
     return path, title, desc, h1, lead, "\n".join(body), ld
 
 
