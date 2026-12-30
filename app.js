@@ -1620,7 +1620,7 @@ function renderFav(){
    방문자가 탭을 열 때 deals.json 하나만 브라우저에서 직접 fetch한다.
    쿠팡 파트너스 API 호출은 0회라 방문자 수와 무관하게 한도 걱정이 없고,
    값은 매시 갱신되는 최신 핫딜 그대로다. 실패해도 기존 화면은 그대로 둔다. */
-const HOTDEAL_JSON = 'https://seosan-info.github.io/hotdeal/deals.json';
+const HOTDEAL_JSON = 'https://today-local.com/hotdeal/deals.json';
 const HOTDEAL_URL  = 'https://seosan-info.github.io/hotdeal/';
 /* 앱 모드(홈 화면에 추가해서 연 경우)에서만 hotdeal/?app=1 로 보낸다.
    그 페이지에서만 카드가 intent:// 로 쿠팡 앱에 바로 넘어가고,
@@ -4309,7 +4309,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
 /* ══ 탭별 맥락형 쿠팡 1줄 네이티브 카드 (2026-12-24 · 전 지역 181곳) ═════════
    병원·약국(clinic) · 아이 나들이(kids) · 축제·공연(events) 탭 목록의 3번째 카드 뒤에
    a.ctxdeal 1줄 카드 1장을 끼워 넣는다. 팝업·하단 고정 배너 없음, DATA 배열은 건드리지 않는다.
-   · 상품·가격·링크: https://seosan-info.github.io/hotdeal/deals.json 을 페이지 로드 때
+   · 상품·가격·링크: https://today-local.com/hotdeal/deals.json 을 페이지 로드 때
      실시간 조회해 featured 검증 특가(쿠팡 단축 링크·가격·할인율) 중 맥락에 맞는 상품을
      KST 날짜 해시로 매일 자동 회전 선택한다. 실패·로딩 전에는 아래 CTX_DEALS
      (2026-12-30 06:20 deals.json 기준)로 표시한다.
@@ -4325,7 +4325,7 @@ const CTX_DEALS = {
             url:'https://link.coupang.com/a/i7yK8TDKiy', c:'#a8450f' }
 };
 const CTX_LIVE = {};
-const CTX_DEALS_URL = 'https://seosan-info.github.io/hotdeal/deals.json';
+const CTX_DEALS_URL = 'https://today-local.com/hotdeal/deals.json';
 function ctxEsc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m])); }
 function ctxValidDeal(it){
   try{
