@@ -1765,11 +1765,11 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 </header>
 
 <div class="wrap xmasrow">
-  <a class="xmasbar" id="xmasbar" href="./special.html" aria-label="크리스마스·연말연시 특집 — 아이랑 실내 나들이와 연휴 문 여는 병원·약국 보기">
-    <span class="xb-ico" aria-hidden="true">🎄</span>
+  <a class="xmasbar" id="xmasbar" href="./special.html" aria-label="신정 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기">
+    <span class="xb-ico" aria-hidden="true">🎆</span>
     <span class="xb-tx">
-      <b>크리스마스·연말연시, 아이랑 실내 나들이</b>
-      <i>연휴 문 여는 병원·약국까지 한 번에</i>
+      <b>신정 연휴, 아이랑 실내 나들이</b>
+      <i>1월 1일 문 여는 병원·약국까지 한 번에</i>
     </span>
     <span class="xb-go">보기 <span aria-hidden="true">→</span></span>
   </a>
@@ -2358,24 +2358,45 @@ main{padding-top:9px;padding-bottom:30px}
 })();
 </script>
 <script>
-/* 🎄 크리스마스·연휴 특집 띠배너 — 연휴 하루 전과 연휴 당일(12/24·12/25·12/31·1/1)에만 보인다.
-   해가 바뀌어도 같은 날짜에 그대로 동작한다. ?special=1 로 강제 확인. */
+/* ── 공휴일 연휴 띠배너 노출 제어 (2026-12-30) ─────────────────────────────
+   · 2027년 평일 공휴일 12개 구간(2일 전 ~ 연휴 끝날, KST)에만 보인다.
+   · 5/3(월)은 노동절 대체공휴일 우선 매칭. 그 밖의 날은 DOM 에서 뺀다.
+   · 미리 보려면 주소 뒤에 ?special=1 */
 (function(){
-  var bar = document.getElementById('xmasbar'); if (!bar) return;
-  function keyDate(d){
-    var md = (d.getMonth() + 1) * 100 + d.getDate();
-    return md === 1224 || md === 1225 || md === 1231 || md === 101;
-  }
-  function shouldShow(d){ return keyDate(d); }
-  window.xmasBarShowOn = shouldShow;             /* 검증용 */
-  var now = new Date();
-  var forced = /[?&]special=1\b/.test(location.search);
+  var K = [
+    [20261230, 20270101, "🎆", "신정 연휴, 아이랑 실내 나들이", "1월 1일 문 여는 병원·약국까지 한 번에", "신정 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270204, 20270209, "🧧", "설 연휴, 아이랑 실내 나들이", "설 연휴 문 여는 병원·약국까지 한 번에", "설 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270227, 20270301, "🇰🇷", "3·1절 연휴, 아이랑 실내 나들이", "3·1절 문 여는 병원·약국까지 한 번에", "3·1절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270501, 20270503, "🌷", "노동절 연휴, 아이랑 실내 나들이", "대체공휴일 문 여는 병원·약국까지 한 번에", "노동절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270503, 20270505, "🎈", "어린이날 연휴, 아이랑 실내 나들이", "어린이날 문 여는 병원·약국까지 한 번에", "어린이날 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270511, 20270513, "🪷", "부처님 오신 날, 아이랑 실내 나들이", "연휴 문 여는 병원·약국까지 한 번에", "부처님 오신 날 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270717, 20270719, "📜", "제헌절 연휴, 아이랑 실내 나들이", "대체공휴일 문 여는 병원·약국까지 한 번에", "제헌절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270814, 20270816, "🇰🇷", "광복절 연휴, 아이랑 실내 나들이", "대체공휴일 문 여는 병원·약국까지 한 번에", "광복절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20270912, 20270916, "🌕", "추석 연휴, 아이랑 실내 나들이", "추석 연휴 문 여는 병원·약국까지 한 번에", "추석 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20271002, 20271004, "🇰🇷", "개천절 연휴, 아이랑 실내 나들이", "대체공휴일 문 여는 병원·약국까지 한 번에", "개천절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20271009, 20271011, "📜", "한글날 연휴, 아이랑 실내 나들이", "대체공휴일 문 여는 병원·약국까지 한 번에", "한글날 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
+    [20271223, 20271227, "🎄", "크리스마스·연말연시, 아이랑 실내 나들이", "연휴 문 여는 병원·약국까지 한 번에", "크리스마스·연말연시 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"]
+  ];
+  function hbDay(ms){ var d = new Date(ms + 9 * 3600e3); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+  function hbPick(ms){ var k = hbDay(ms); for (var j = 0; j < K.length; j++){ if (k >= K[j][0] && k <= K[j][1]) return K[j]; } return null; }
+  function hbNext(ms){ var k = hbDay(ms); for (var j = 0; j < K.length; j++){ if (k < K[j][0]) return K[j]; } return K[K.length - 1]; }
+  window.holidayBarPick = function(d){ return hbPick(d && d.getTime ? d.getTime() : +d); };
+  window.xmasBarShowOn = function(d){ return !!hbPick(d && d.getTime ? d.getTime() : +d); };
+  var bar = document.getElementById('xmasbar');
+  if (!bar) return;
+  var row = bar.parentNode;
+  var now = Date.now();
+  var cur = hbPick(now);
+  var forced = /[?&]special=1(&|$)/.test(location.search || '');
   var closed = false;
-  try {
-    closed = sessionStorage.getItem('xmasbar-off') ===
-      String(now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate());
-  } catch (e) {}
-  if (!forced && (!shouldShow(now) || closed)) bar.parentNode.removeChild(bar);
+  try { closed = sessionStorage.getItem('xmasbar-off') === String(hbDay(now)); } catch (e) {}
+  if (!forced && (!cur || closed)){ if (row && row.parentNode) row.parentNode.removeChild(row); return; }
+  var h = cur || hbNext(now);
+  var ico = bar.querySelector('.xb-ico'), bt = bar.querySelector('.xb-tx b'), bi = bar.querySelector('.xb-tx i');
+  if (ico) ico.textContent = h[2];
+  if (bt) bt.textContent = h[3];
+  if (bi) bi.textContent = h[4];
+  bar.setAttribute('aria-label', h[5]);
 })();
 </script>
 <style id="ctxdeal-css">

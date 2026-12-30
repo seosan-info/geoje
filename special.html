@@ -487,5 +487,86 @@ footer a{color:var(--green-d);font-weight:700;text-decoration:none}
   });
 })();
 </script>
+
+<script id="holiday-skin-js">
+/* ── 공휴일 연휴 특집 문구 자동 치환 (2026-12-30) ──────────────────────────
+   · 2027년 평일 공휴일 12개 구간(2일 전 ~ 연휴 끝날, KST)에 맞춰 제목·머리 문구를 바꾼다.
+   · 지금 구간이 없으면 다음 공휴일 기준. 5/3(월)은 노동절 대체공휴일 우선. */
+(function(){
+  var K = [
+    [20261230, 20270101, "신정", "신정 연휴", "12.30~1.1", "12월 30일~1월 1일", "🎆", "<li><b>12.30(수)</b><span>연휴 시작 · 실내 나들이·공연</span></li><li><b>12.31(목)</b><span>송년 공연·카운트다운</span></li><li><b>1.1(금)</b><span>새해 · 약국 단축 영업 확인</span></li>", "연휴 첫날·새해 첫날은 단축 영업이 많습니다"],
+    [20270204, 20270209, "설", "설 연휴", "2.4~2.9", "2월 4일~2월 9일", "🧧", "<li><b>2.5(금)</b><span>설 연휴 시작 · 실내 나들이·공연</span></li><li><b>2.6(토)</b><span>설날 · 월 휴무 박물관도 운영</span></li><li><b>2.8(월)</b><span>대체공휴일 · 약국 영업 확인</span></li><li><b>2.9(화)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "설 연휴 첫날·설날은 단축 영업이 많습니다"],
+    [20270227, 20270301, "3·1절", "3·1절 연휴", "2.27~3.1", "2월 27일~3월 1일", "🇰🇷", "<li><b>2.27(토)</b><span>3·1절 연휴 · 실내 나들이·공연</span></li><li><b>2.28(일)</b><span>일요일 · 월 휴무 박물관도 운영</span></li><li><b>3.1(월)</b><span>3·1절 · 약국 단축 영업 확인</span></li>", "3·1절 당일은 단축 영업이 많습니다"],
+    [20270501, 20270503, "노동절", "노동절 연휴", "5.1~5.3", "5월 1일~5월 3일", "🌷", "<li><b>5.1(토)</b><span>노동절 · 실내 나들이·공연</span></li><li><b>5.2(일)</b><span>일요일 · 월 휴무 박물관도 운영</span></li><li><b>5.3(월)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "대체공휴일은 단축 영업이 많습니다"],
+    [20270503, 20270505, "어린이날", "어린이날 연휴", "5.3~5.5", "5월 3일~5월 5일", "🎈", "<li><b>5.3(월)</b><span>어린이날 연휴 · 실내 나들이·공연</span></li><li><b>5.4(화)</b><span>어린이날 연휴 · 월 휴무 박물관도 운영</span></li><li><b>5.5(수)</b><span>어린이날 · 약국 단축 영업 확인</span></li>", "어린이날은 단축 영업이 많습니다"],
+    [20270511, 20270513, "부처님 오신 날", "부처님 오신 날 연휴", "5.11~5.13", "5월 11일~5월 13일", "🪷", "<li><b>5.12(수)</b><span>연휴 · 실내 나들이·공연</span></li><li><b>5.13(목)</b><span>부처님 오신 날 · 약국 단축 영업 확인</span></li>", "부처님 오신 날은 단축 영업이 많습니다"],
+    [20270717, 20270719, "제헌절", "제헌절 연휴", "7.17~7.19", "7월 17일~7월 19일", "📜", "<li><b>7.17(토)</b><span>제헌절 · 실내 나들이·공연</span></li><li><b>7.18(일)</b><span>일요일 · 월 휴무 박물관도 운영</span></li><li><b>7.19(월)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "대체공휴일은 단축 영업이 많습니다"],
+    [20270814, 20270816, "광복절", "광복절 연휴", "8.14~8.16", "8월 14일~8월 16일", "🇰🇷", "<li><b>8.14(토)</b><span>광복절 연휴 · 실내 나들이·공연</span></li><li><b>8.15(일)</b><span>광복절 · 월 휴무 박물관도 운영</span></li><li><b>8.16(월)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "광복절·대체공휴일은 단축 영업이 많습니다"],
+    [20270912, 20270916, "추석", "추석 연휴", "9.12~9.16", "9월 12일~9월 16일", "🌕", "<li><b>9.14(화)</b><span>추석 연휴 시작 · 실내 나들이·공연</span></li><li><b>9.15(수)</b><span>추석 · 월 휴무 박물관도 운영</span></li><li><b>9.16(목)</b><span>추석 연휴 · 약국 단축 영업 확인</span></li>", "추석 연휴 첫날·당일은 단축 영업이 많습니다"],
+    [20271002, 20271004, "개천절", "개천절 연휴", "10.2~10.4", "10월 2일~10월 4일", "🇰🇷", "<li><b>10.2(토)</b><span>개천절 연휴 · 실내 나들이·공연</span></li><li><b>10.3(일)</b><span>개천절 · 월 휴무 박물관도 운영</span></li><li><b>10.4(월)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "개천절·대체공휴일은 단축 영업이 많습니다"],
+    [20271009, 20271011, "한글날", "한글날 연휴", "10.9~10.11", "10월 9일~10월 11일", "📜", "<li><b>10.9(토)</b><span>한글날 · 실내 나들이·공연</span></li><li><b>10.10(일)</b><span>일요일 · 월 휴무 박물관도 운영</span></li><li><b>10.11(월)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "대체공휴일은 단축 영업이 많습니다"],
+    [20271223, 20271227, "크리스마스", "크리스마스·연말연시", "12.23~12.27", "12월 23일~12월 27일", "🎄", "<li><b>12.24(금)</b><span>크리스마스 이브 · 실내 나들이·공연</span></li><li><b>12.25(토)</b><span>크리스마스 · 월 휴무 박물관도 운영</span></li><li><b>12.26(일)</b><span>일요일 · 약국 영업 확인</span></li><li><b>12.27(월)</b><span>대체공휴일 · 약국 단축 영업 확인</span></li>", "크리스마스·대체공휴일은 단축 영업이 많습니다"]
+  ];
+  function hkDay(ms){ var d = new Date(ms + 9 * 3600e3); return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+  function hkPick(ms){ var k = hkDay(ms); for (var j = 0; j < K.length; j++){ if (k >= K[j][0] && k <= K[j][1]) return K[j]; } return null; }
+  function hkNext(ms){ var k = hkDay(ms); for (var j = 0; j < K.length; j++){ if (k < K[j][0]) return K[j]; } return K[K.length - 1]; }
+  var now = Date.now();
+  var h = hkPick(now) || hkNext(now);
+  window.holidaySkinFor = function(d){ return hkPick(d && d.getTime ? d.getTime() : +d); };
+  function rep(s){
+    return String(s)
+      .replace(/크리스마스\s*·\s*연말연시/g, h[3])
+      .replace(/크리스마스\s*·\s*연휴/g, h[3])
+      .replace(/크리스마스와\s*연말연시/g, h[3])
+      .replace(/크리스마스·연말연시/g, h[3])
+      .replace(/크리스마스·연휴/g, h[3])
+      .replace(/크리스마스·연말/g, h[3])
+      .replace(/연말연시/g, h[3])
+      .replace(/크리스마스/g, h[2])
+      .replace(/🎄/g, h[6])
+      .replace(/🎅/g, h[6])
+      .replace(/12\.19~1\.5/g, h[4])
+      .replace(/12월\s*19일\s*~\s*1월\s*5일/g, h[5])
+      .replace(/12월\s*27일\s*~\s*1월\s*5일/g, h[5])
+      .replace(/연말 공연·축제/g, h[3] + ' 공연·축제');
+  }
+  function walk(el){
+    if (!el) return;
+    var w = document.createTreeWalker(el, 4, null, false), nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    for (var i = 0; i < nodes.length; i++){
+      var v = nodes[i].nodeValue;
+      if (!v) continue;
+      var r = rep(v);
+      if (r !== v) nodes[i].nodeValue = r;
+    }
+  }
+  var SEL = 'h1,.lead,.tag,.tb-t,.tb-chip,.hero-kicker,.kick,header.hero,header.se-hero,.se-hero,.hero,header.top .site,.fine,.topbar';
+  var els = document.querySelectorAll(SEL);
+  for (var i = 0; i < els.length; i++) walk(els[i]);
+  var panels = document.querySelectorAll('.hx-panel');
+  for (var p = 0; p < panels.length; p++){
+    var ul = panels[p].querySelector('ul');
+    if (ul) ul.innerHTML = h[7];
+    var ht = panels[p].querySelector('.hx-t');
+    if (ht) ht.textContent = h[6] + ' 연휴 한눈에';
+    var hn = panels[p].querySelector('.hx-n');
+    if (hn) hn.textContent = h[8];
+  }
+  document.title = rep(document.title);
+  var metas = document.querySelectorAll('meta[name="description"],meta[name="keywords"],meta[property="og:title"],meta[property="og:description"],meta[name="twitter:title"],meta[name="twitter:description"]');
+  for (var m = 0; m < metas.length; m++){
+    var c = metas[m].getAttribute('content');
+    if (!c) continue;
+    var rc = rep(c);
+    if (rc !== c) metas[m].setAttribute('content', rc);
+  }
+  var lds = document.querySelectorAll('script[type="application/ld+json"]');
+  for (var l = 0; l < lds.length; l++){
+    var lt = lds[l].textContent;
+    if (lt && lt.indexOf('크리스마스') >= 0) lds[l].textContent = rep(lt);
+  }
+})();
+</script>
 </body>
 </html>
