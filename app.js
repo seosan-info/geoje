@@ -1875,6 +1875,7 @@ function __busTxt(url, ms){
       try { j = JSON.parse(t); }
       catch(err){ var er = new Error('PARSE'); er.tago = 'PARSE'; __busMarkFail('PARSE', _nid); throw er; }
       if (te && te !== 'NONE'){ try { j.__te = te; j.__wc = wc; } catch(e){} }
+      if (j && j.stale){ try { __BUSST.staleAt = (Number(j.cachedAtMs) || (j.cachedAt ? Date.parse(j.cachedAt) : 0) || Number(j.ts) || Date.now()); } catch(e){} }
       __busMarkOk(_nid);
       return j;
     });
@@ -1995,7 +1996,7 @@ if (typeof nsCard === 'function' && !nsCard.__busW){
     if (err){
       try {
         var lag = items.length
-          ? ('공공데이터포털 버스 서버 지연 중 · ' + __nsClockAt(res.staleTs) + ' 기준 이전 정보')
+          ? ('직전 정상 정보 (' + __nsClockAt(res.staleTs) + ' 기준) · 공공데이터포털 버스 서버 지연 중')
           : BUS_DELAY_MSG;
         var badge = items.length ? '<span class="nbadge wait">지난 정보</span>' : '<span class="nbadge none">지연</span>';
         html = html.replace(/<span class="nbadge[^"]*">[\s\S]*?<\/span>/, badge);
@@ -2055,7 +2056,7 @@ if (typeof nstopPaint === 'function' && !nstopPaint.__busW){
       });
       if (anyErr){
         var t = document.getElementById('nstopLiveTxt');
-        if (t) t.textContent = anyStale ? ('공공데이터포털 버스 서버 지연 중 · ' + anyClock + ' 기준 이전 정보') : BUS_DELAY_MSG;
+        if (t) t.textContent = anyStale ? ('직전 정상 정보 (' + anyClock + ' 기준) · 공공데이터포털 버스 서버 지연 중') : BUS_DELAY_MSG;
         var b = document.getElementById('nstopLive');
         if (b) b.classList.add('is-wait');
       }
@@ -2064,6 +2065,82 @@ if (typeof nstopPaint === 'function' && !nstopPaint.__busW){
   };
   nstopPaint.__busW = 1;
 }
+/* ══ 2026-12-31 v3.7 프론트 완화 ═══════════════════════════════════════════
+   1) 실시간 조회(action=fastest·도착·버스위치)가 6초 타임아웃·NET 이면 0.5초 뒤 1회 재시도(2차 5초 상한)
+   2) Worker v3.7 stale 응답의 cachedAtMs / cachedAt(KST ISO)을 직전 정상 시각으로 사용
+   3) 실시간 실패·stale 이면 '직전 정상 정보 (HH:MM 기준)' 안내 + 접힌 정적 노선·첫차/막차 표를 펼쳐 즉시 노출
+   4) 정류장 목록 실패로 근거 없이 '도착정보 없음'으로 보이던 카드를 '지연' 안내로 바꾼다 */
+if (typeof __busTxt === 'function' && !__busTxt.__busW37){
+  var __busTxtRaw37 = __busTxt;
+  __busTxt = function(url, ms){
+    ms = ms || 6000;
+    var u = String(url || '');
+    var rt = (u.indexOf('action=fastest') >= 0 || u.indexOf('ArvlInfoInqireService') >= 0 || u.indexOf('BusLcInfoInqireService') >= 0 || /[?&]nodeId=/.test(u));
+    return __busTxtRaw37(url, ms).catch(function(e){
+      var to = !!(e && (e.timeout || e.abort || e.tago === 'TIMEOUT' || e.tago === 'NET'));
+      if (!rt || !to) throw e;
+      return new Promise(function(r){ setTimeout(r, 500); }).then(function(){ return __busTxtRaw37(url, Math.min(ms, 5000)); });
+    });
+  };
+  __busTxt.__busW37 = 1;
+}
+if (typeof nsStops === 'function' && !nsStops.__busW37){
+  var __nsStopsRaw37 = nsStops;
+  nsStops = function(){
+    return __nsStopsRaw37.apply(this, arguments).then(function(v){
+      if (v && v.length){ try { __BUSST.stopsFail = 0; } catch(e){} }
+      return v;
+    });
+  };
+  nsStops.__busW37 = 1;
+}
+if (!window.__busStaticOpen37){
+  window.__busStaticOpen37 = function(){
+    try{
+      if (window.__busStaticOpened37) return;
+      var boxes = document.querySelectorAll('#list .acc[data-open="false"]');
+      for (var i = 0; i < boxes.length; i++){
+        var b = boxes[i];
+        if (!b.querySelector('table.xtab, .rtlines, .xtab')) continue;
+        b.setAttribute('data-open', 'true');
+        var h = b.querySelector('.acc-h');
+        if (h) h.setAttribute('aria-expanded', 'true');
+        window.__busStaticOpened37 = 1;
+      }
+    }catch(e){}
+  };
+}
+if (typeof __busStopsFailUi === 'function' && !__busStopsFailUi.__busW37){
+  var __busStopsFailUiRaw37 = __busStopsFailUi;
+  __busStopsFailUi = function(){
+    var out = __busStopsFailUiRaw37.apply(this, arguments);
+    try { if (window.__busStaticOpen37) window.__busStaticOpen37(); } catch(e){}
+    return out;
+  };
+  __busStopsFailUi.__busW37 = 1;
+}
+if (typeof nstopPaint === 'function' && !nstopPaint.__busW37){
+  var __nstopPaintRaw37 = nstopPaint;
+  nstopPaint = function(){
+    try{
+      var downNow = false;
+      try { downNow = (typeof __busDown === 'function' && __busDown(60000)) || (__BUSST.stopsFail && Date.now() - __BUSST.stopsFail < 60000); } catch(e){}
+      var dirs = (typeof NSTOP !== 'undefined' && NSTOP.dirs) ? NSTOP.dirs : [];
+      for (var i = 0; i < dirs.length; i++){
+        var d = dirs[i]; if (!d) continue;
+        var r = d.res;
+        if (downNow && r && !r.loading && !r.err && !(r.items && r.items.length)){
+          d.res = Object.assign({}, r, { err:1, stale:0, staleTs: (__BUSST.staleAt || Date.now()) });
+          r = d.res;
+        }
+        if (r && r.err){ if (window.__busStaticOpen37) window.__busStaticOpen37(); }
+      }
+    }catch(e){}
+    return __nstopPaintRaw37.apply(this, arguments);
+  };
+  nstopPaint.__busW37 = 1;
+}
+
 const NSTOP = {
   api: 'https://seosan-bus.aitalk-private.workers.dev/?path=',
   key: 'geoje_nearstop',
@@ -2852,7 +2929,7 @@ function nsFastNode(nodeId, extra){
   }
   const one = () => __busTxt(nsfUrl(nodeId, city, extra), 6000);
   const p = one().catch(e => {
-    if (!/^HTTP 5/.test(String((e && e.message) || '')) || /^HTTP 504/.test(String((e && e.message) || ''))) throw e;   /* 5xx 만 0.4초 뒤 1회 재시도(504 타임아웃은 재시도 없이 폴백) */
+    if (!/^HTTP 5/.test(String((e && e.message) || ''))) throw e;   /* v3.7: 5xx(504 포함) 0.4초 뒤 1회 재시도 */
     return new Promise(res => setTimeout(res, 400)).then(one);
   }).then(j => {
     if (!j || j.ok !== true) throw new Error('fastest');
@@ -2864,7 +2941,7 @@ function nsFastNode(nodeId, extra){
       NSF.next[nodeId] = (part.nextOffset == null) ? null : Number(part.nextOffset);
     }
     const _r = nsfRes(nodeId, part);
-    if (j.stale){ _r.stale = 1; _r.err = 1; _r.staleTs = (Number(j.ts) || Date.now()); }
+    if (j.stale){ _r.stale = 1; _r.err = 1; _r.staleTs = (Number(j.cachedAtMs) || (j.cachedAt ? Date.parse(j.cachedAt) : 0) || Number(j.ts) || Date.now()); }
     return { res:_r, part:part };
   }).catch(e => {
     if (/^HTTP 5/.test(String((e && e.message) || '')) && !/^HTTP 504/.test(String((e && e.message) || ''))){
