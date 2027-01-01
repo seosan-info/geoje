@@ -1475,9 +1475,19 @@ def build_event_page(site: Site, tabs: list):
             f"월별로 묶어 기간·장소·시간·요금을 적었습니다.")
     body = []
     order = list(months) if months else []
+    # 기간이 여러 달에 걸친 행사도 한 번만 적는다 — 시작 달(months[0])에 배치해 헤더 건수 = 월별 합
+    buckets = {}
+    for e in items:
+        ems = sorted(m for m in (e.get("months") or []) if isinstance(m, str) and m)
+        if not ems:
+            continue
+        buckets.setdefault(ems[0], []).append(e)
+    for m in sorted(buckets):
+        if m not in order:
+            order.append(m)
     seen = set()
     for ym in order:
-        arr = [e for e in items if ym in (e.get("months") or [])]
+        arr = buckets.get(ym) or []
         if not arr:
             continue
         seen.update(id(e) for e in arr)
