@@ -1927,6 +1927,7 @@ if (typeof nsStops === 'function' && !nsStops.__busW){
   var __nsStopsRaw = nsStops;
   nsStops = function(){
     return __nsStopsRaw.apply(this, arguments).then(function(v){
+      if (v && v.__static) return v;   /* 정적 정류장 목록은 옛 live 캐시와 비교·덮어쓰지 않는다 */
       var old = __busStopsOld();
       if (old && (!v || !v.length || (old.length > v.length && old.length >= 50))) return old;
       if (!v || !v.length){ __BUSST.stopsFail = Date.now(); __busStopsFailUi(); }
@@ -2276,8 +2277,34 @@ function nsEach(list, limit, fn){
     for (let j = 0; j < Math.min(limit, list.length); j++) run();
   });
 }
-/* 거제시 정류장 전체(약 785곳) — 12시간 캐시 */
+/* ══ 정적 정류장 목록(data/stops_min.json) 우선 (2027-01-01) ═══════════════
+   · TAGO getSttnNoList(도시 전체 정류장 목록)가 504로 막혀도 거점 칩·이름 검색·내 위치
+     근접이 먼저 동작하도록, routes.json에서 뽑아 둔 정류장 목록을 정적 파일로 읽는다.
+   · 파일을 못 받으면(404·빈 목록) 기존 localStorage 캐시 + getSttnNoList(live) 경로로 폴백한다.
+   · 정적 목록에는 nodeno가 없어 no는 빈 문자열이다(routes.json 정류장 배열이 4필드). */
+const NS_STATIC = { p:null, v:1, data:null };
+function nsStopsStatic(){
+  if (NS_STATIC.p) return NS_STATIC.p;
+  NS_STATIC.p = fetch('./data/stops_min.json?v=' + NS_STATIC.v, { cache:'force-cache' })
+    .then(r => { if (!r.ok) throw new Error('stops ' + r.status); return r.json(); })
+    .then(j => {
+      const v = ((j && j.stops) || []).map(s => ({
+        id: String(s[0] || ''), nm: String(s[1] == null ? '' : s[1]).trim(), no: '',
+        lat: Number(s[2]), lng: Number(s[3])
+      })).filter(s => s.id && s.nm && isFinite(s.lat) && isFinite(s.lng));
+      if (!v.length) throw new Error('empty stops');
+      v.__static = 1;
+      NS_STATIC.data = v;
+      return v;
+    })
+    .catch(() => { NS_STATIC.p = null; return null; });
+  return NS_STATIC.p;
+}
 function nsStops(){
+  return nsStopsStatic().then(st => (st && st.length) ? st : nsStopsLive());
+}
+/* geoje 정류장 전체 — 정적 목록 실패 시에만 쓰는 live 경로 */
+function nsStopsLive(){
   try {
     const raw = localStorage.getItem('geoje_stops_v1');
     if (raw){
@@ -2804,6 +2831,7 @@ function nsTopSave(id, res){
   try { localStorage.setItem(nsTopKey(id), JSON.stringify({ t:Date.now(), v:res })); } catch(e){}
 }
 function nsStopsSync(){
+  if (NS_STATIC.data && NS_STATIC.data.length) return NS_STATIC.data;
   try {
     const o = JSON.parse(localStorage.getItem(NSTOP.key.replace(/_nearstop$/, '_stops_v1')) || 'null');
     if (o && o.full && o.v && o.v.length) return o.v;
