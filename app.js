@@ -1851,7 +1851,7 @@ function __busTopAge(nid){
   return 0;
 }
 function __busTxt(url, ms){
-  ms = ms || 6000;
+  ms = ms || 10000;
   var _nid = __busNodeOf(url);
   var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var tm = ctrl ? setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, ms) : null;
@@ -2074,7 +2074,7 @@ if (typeof nstopPaint === 'function' && !nstopPaint.__busW){
 if (typeof __busTxt === 'function' && !__busTxt.__busW37){
   var __busTxtRaw37 = __busTxt;
   __busTxt = function(url, ms){
-    ms = ms || 6000;
+    ms = ms || 10000;
     var u = String(url || '');
     var rt = (u.indexOf('action=fastest') >= 0 || u.indexOf('ArvlInfoInqireService') >= 0 || u.indexOf('BusLcInfoInqireService') >= 0 || /[?&]nodeId=/.test(u));
     return __busTxtRaw37(url, ms).catch(function(e){
@@ -2251,7 +2251,7 @@ function nsItems(path, params){
   const q = new URLSearchParams();
   for (const k in params) if (params[k] != null) q.set(k, params[k]);
   /* 응답 없는 1개 노선이 전체를 붙잡지 않게 4.5초에 끊는다 */
-  return __busTxt(NSTOP.api + path + '&' + q.toString() + '&_=' + Date.now(), 6000)
+  return __busTxt(NSTOP.api + path + '&' + q.toString() + '&_=' + Date.now(), 10000)
     .then(j => {
       const it = j && j.response && j.response.body && j.response.body.items;
       let v = (it && it.item !== undefined) ? it.item : it;
@@ -2955,7 +2955,7 @@ function nsFastNode(nodeId, extra){
       if (bad && Date.now() - bad < NSF_BAD_TTL) return Promise.reject(new Error('fastest skip'));
     } catch(e){}
   }
-  const one = () => __busTxt(nsfUrl(nodeId, city, extra), 6000);
+  const one = () => __busTxt(nsfUrl(nodeId, city, extra), 10000);
   const p = one().catch(e => {
     if (!/^HTTP 5/.test(String((e && e.message) || ''))) throw e;   /* v3.7: 5xx(504 포함) 0.4초 뒤 1회 재시도 */
     return new Promise(res => setTimeout(res, 400)).then(one);
@@ -3655,7 +3655,7 @@ function bmOpen(no){
 /* 정적 routes.json에 없는 노선 → TAGO에서 정류장·방향을 즉석 조회 (111·732 등) */
 const BM_API = 'https://seosan-bus.aitalk-private.workers.dev/';
 function bmTago(p){
-  return __busTxt(BM_API + '?path=' + p + '&_=' + Date.now(), 6000);
+  return __busTxt(BM_API + '?path=' + p + '&_=' + Date.now(), 10000);
 }
 function bmItems(j){
   const it = j && j.response && j.response.body && j.response.body.items && j.response.body.items.item;
@@ -3804,7 +3804,7 @@ function rlStops(rid){
   if (!rid) return Promise.resolve(null);
   const hit = RLOC.stops[rid];
   if (hit) return hit;
-  const p = __busTxt(RLOC.path + 'BusRouteInfoInqireService/getRouteAcctoThrghSttnList&cityCode=' + NS_CITY + '&routeId=' + encodeURIComponent(rid) + '&numOfRows=300&pageNo=1&_=' + Date.now(), 6000)
+  const p = __busTxt(RLOC.path + 'BusRouteInfoInqireService/getRouteAcctoThrghSttnList&cityCode=' + NS_CITY + '&routeId=' + encodeURIComponent(rid) + '&numOfRows=300&pageNo=1&_=' + Date.now(), 10000)
     .then(j => bmItems(j).map(s => ({ ord: Math.round(+s.nodeord), nm: String(s.nodenm || ''), lat: +s.gpslati, lng: +s.gpslong, id: s.nodeid }))
       .filter(s => isFinite(s.lat) && isFinite(s.lng) && isFinite(s.ord)).sort((a, b) => a.ord - b.ord))
     .catch(() => { delete RLOC.stops[rid]; return null; });
@@ -3917,7 +3917,7 @@ function rlRender(items, byId){
 function rlLoad(no){
   if (!RM.on || RM.no !== no) return;
   const seq = ++RLOC.seq;
-  __busTxt(RLOC.api + encodeURIComponent(no) + '&_=' + Date.now(), 6000)
+  __busTxt(RLOC.api + encodeURIComponent(no) + '&_=' + Date.now(), 10000)
     .then(j => {
       if (seq !== RLOC.seq || !RM.on || RM.no !== no) return;
       const items = Array.isArray(j && j.items) ? j.items : [];
