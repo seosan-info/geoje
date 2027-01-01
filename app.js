@@ -4422,12 +4422,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
      RTDB 규칙상 새 최상위 키(ctx_deal 등)는 401이라 이미 열려 있는 tabs/* 경로에 쌓는다.
      ?notrack=1 · navigator.webdriver · file: · localStorage 제외는 statOff() 그대로 적용된다. */
 const CTX_DEALS = {
-  clinic: { key:'hospital', name:'세타필 모이스춰라이징 로션 591ml', price:12100, off:51,
-            url:'https://link.coupang.com/a/jfoQUlQm4G', c:'#2f6ea8' },
-  kids:   { key:'trip',     name:'조르단 스텝 1단계 영유아칫솔 6개', price:13900, off:41,
-            url:'https://link.coupang.com/a/jmAPrkuZ2a', c:'#3f7f4f' },
-  events: { key:'fest', name:'다향 1등급 훈제 오리 슬라이스 600g', price:10450, off:38,
-            url:'https://link.coupang.com/a/jphOujTrgG', c:'#a8450f' }
+  clinic: { key:'hospital', name:'2080 진지발리스 허벌민트 잇몸치약 10개', price:14740, off:51,
+            url:'https://link.coupang.com/a/jb1PxSgFiK', c:'#2f6ea8' },
+  kids:   { key:'trip',     name:'버드시아 논슬립 2단 디딤대 (연그레이)', price:9900, off:60,
+            url:'https://link.coupang.com/a/jknBKQ2e2S', c:'#3f7f4f' },
+  events: { key:'fest', name:'스너글 섬유유연제 허거블 코튼 2.6L 2개', price:20160, off:57,
+            url:'https://link.coupang.com/a/i2GzKLwb4m', c:'#a8450f' }
 };
 const CTX_LIVE = {};
 const CTX_DEALS_URL = 'https://today-local.com/hotdeal/deals.json';
