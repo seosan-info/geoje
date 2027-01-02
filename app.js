@@ -109,29 +109,29 @@ const ICONS = {
 
 /* 1단 탭 */
 const TIERS = [
-  { id:'clinic',  label:'🏥 병의원·약국',  sm:'🏥 병의원·약국',   icon:'medical', cat:'clinic', cats:['clinic','pharm'],
+  { id:'clinic',  label:'병의원·약국',  sm:'병의원·약국',   icon:'medical', cat:'clinic', cats:['clinic','pharm'],
     subs:[['night','🌙 야간진료'],['holiday','🗓 일·공휴일 진료'],['소아청소년과','소아청소년과'],['내과·가정의학과','내과·가정의학과'],['이비인후과','이비인후과'],
           ['정형외과·외과','정형외과·외과'],['산부인과','산부인과'],
           ['피부과|비뇨의학과','피부과·비뇨기과'],['신경과|신경외과','신경과·신경외과'],
           ['일반의원','일반의원'],['치과','치과'],['한의원·한방','한의원·한방'],
           ['안과|정신건강의학과|재활의학과|성형외과','안과·기타'],
           ['종합병원·응급','종합병원·응급'],['병원·요양병원','병원·요양병원'],['보건소·보건지소','보건소·보건지소'],['약국','약국']] },
-  { id:'mart',    label:'🛒 마트·편의',    sm:'🛒 마트·편의',   icon:'mart', cat:'mart',
+  { id:'mart',    label:'마트·편의',    sm:'마트·편의',   icon:'mart', cat:'mart',
     subs:[['대형마트·슈퍼','대형마트·슈퍼'],['전통시장','전통시장'],['동네마트·식자재','동네마트·식자재'],['편의점','편의점'],['생활·편의','생활·편의']] },
-  { id:'fitness', label:'💪 운동·체육',    sm:'💪 운동·체육',   icon:'fitness', cat:'fit',
+  { id:'fitness', label:'운동·체육',    sm:'운동·체육',   icon:'fitness', cat:'fit',
     subs:[['공공체육·수영','공공체육·수영'],['헬스·PT','헬스·PT'],['요가·필라테스','요가·필라테스'],
           ['골프','골프'],['태권도·무예','태권도·무예'],['당구·볼링','당구·볼링'],['구기·클라이밍|구기·풋살','구기·풋살·클라이밍']] },
-  { id:'park',    label:'🛝 놀이터·키즈',  sm:'🛝 놀이터·키즈', icon:'park', cat:'park',
+  { id:'park',    label:'놀이터·키즈',  sm:'놀이터·키즈', icon:'park', cat:'park',
     subs:[['근린공원·놀이터','근린공원·놀이터'],['키즈카페','키즈카페']] },
-  { id:'kids',    label:'🚗 나들이',       sm:'🚗 나들이', icon:'kids', cat:'kids',
+  { id:'kids',    label:'나들이',       sm:'나들이', icon:'kids', cat:'kids',
     subs:[['1h','1시간 내'],['2h','1~2시간 내'],['3h','2~3시간']] },
-  { id:'events',  label:'🎉 축제·공연',    sm:'🎉 축제·공연',   icon:'ev', cat:'events', subs:[] },
-  { id:'deal',    label:'🎁 내주변할인',   sm:'🎁 내주변할인',  icon:'gift', cat:'deal',
+  { id:'events',  label:'축제·공연',    sm:'축제·공연',   icon:'ev', cat:'events', subs:[] },
+  { id:'deal',    label:'내주변할인',   sm:'내주변할인',  icon:'gift', cat:'deal',
     subs:[['live','🔥 이벤트 중'],['beauty','뷰티·생활'],
           ['cafe','카페·빵·간식'],['chicken','버거·치킨·피자'],['mart','마트']] },
-  { id:'bus',     label:'🚌 버스노선표',   sm:'🚌 버스노선표',   icon:'bus',
+  { id:'bus',     label:'버스노선표',   sm:'버스노선표',   icon:'bus',
     subs:[['city','시내버스'],['inter','시외·고속·공항']] },
-  { id:'hotdeal', label:'🎁 무료퀴즈', sm:'🎁 무료퀴즈',  icon:'fire', hot:true, subs:[] }
+  { id:'hotdeal', label:'무료퀴즈', sm:'무료퀴즈',  icon:'fire', hot:true, subs:[] }
 ];
 /* ⭐ 즐겨찾기는 3×3 9번째 칸에서 검색창 옆 작은 별 버튼으로 이동(2026-12-09 파일럿).
    탭 목록에는 없지만 state.tier='fav' 화면은 그대로 쓴다. */
@@ -805,7 +805,7 @@ function dealCard(b){
   return `<article class="card dcard" data-cat="${b.cat}" data-live="${b.live ? 1 : 0}" style="--c:${m.c};--tint:${m.tint}">
     <div class="card-top">
       <span class="ico">${svg(b.icon || 'gift')}</span>
-      <div class="card-id"><h3>${b.name}${b.live ? '<span class="evfire">🔥 이벤트 중</span>' : ''}</h3>
+      <div class="card-id"><h3>${b.name}${b.live ? '<span class="evfire"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.6 3.2-.9 4.6-.9 6.8 0 1-.7 1.8-1.7 1.8-1 0-1.8-.9-1.8-2.2C6 11.2 5 13.5 5 15.4 5 18.6 8 21 12 21s7-2.6 7-6c0-3.6-2.6-6.8-7-12Z"/></svg>이벤트 중</span>' : ''}</h3>
         <span class="chip">${b.catLabel} · 거제 ${b.stores.length}곳</span></div>
     </div>
     <p class="desc">${b.desc}</p>
@@ -1769,7 +1769,7 @@ function addFavChips(){
   if (state.tier === 'clinic' || state.tier === 'mart' || state.tier === 'park'){
     const oc = openCount(state.tier);
     if (oc > 0 && !row.querySelector('[data-sub="opennow"]'))
-      row.insertAdjacentHTML('afterbegin', mk('opennow', '🟢 지금 문 연 곳', oc, state.sub === 'opennow'));
+      row.insertAdjacentHTML('afterbegin', mk('opennow', '<svg class="cic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>지금 문 연 곳', oc, state.sub === 'opennow'));
   }
 }
 
@@ -4453,10 +4453,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
      ?notrack=1 · navigator.webdriver · file: · localStorage 제외는 statOff() 그대로 적용된다. */
 const CTX_DEALS = {
   clinic: { key:'hospital', name:'2080 진지발리스 허벌민트 잇몸치약 10개', price:14740, off:51,
+            img:'https://today-local.com/hotdeal/assets/featured/2080-toothpaste.jpg',
             url:'https://link.coupang.com/a/jb1PxSgFiK', c:'#2f6ea8' },
   kids:   { key:'trip',     name:'버드시아 논슬립 2단 디딤대 (연그레이)', price:9900, off:60,
+            img:'https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/vendor_inventory/2283/398f6a2ee59785724ede280a9291b03cc2c385ad134cd86e8af37a48d3ea.jpg',
             url:'https://link.coupang.com/a/jknBKQ2e2S', c:'#3f7f4f' },
   events: { key:'fest', name:'스너글 섬유유연제 허거블 코튼 2.6L 2개', price:20160, off:57,
+            img:'https://thumbnail.coupangcdn.com/thumbnails/remote/640x640ex/image/retail/images/32078140517252-9690145f-935b-4aaf-bc7c-40aedc5cd46d.png',
             url:'https://link.coupang.com/a/i2GzKLwb4m', c:'#a8450f' }
 };
 const CTX_LIVE = {};
@@ -4472,7 +4475,9 @@ function ctxValidDeal(it){
     let off = Math.round(Number(it.discount) || 0);
     if (!off && Number(it.originalPrice) > price) off = Math.round((1 - price / Number(it.originalPrice)) * 100);
     if (!(off >= 10 && off <= 99)) return null;
-    return { id:String(it.id || it.name), name:String(it.name), price:price, off:off, url:url,
+    const im = String(it.image || '').trim();
+    const img = /^https:\/\//.test(im) ? im : '';
+    return { id:String(it.id || it.name), name:String(it.name), price:price, off:off, img:img, url:url,
              group:String(it.group || ''), cat:String(it.category || ''), feat:!!it.featured };
   }catch(e){ return null; }
 }
@@ -4508,7 +4513,7 @@ function ctxChoose(j){
       i++;
       if (!p) return;
       used[p.id] = 1;
-      live[k] = { key:CTX_DEALS[k].key, name:p.name, price:p.price, off:p.off, url:p.url, c:CTX_DEALS[k].c };
+      live[k] = { key:CTX_DEALS[k].key, name:p.name, price:p.price, off:p.off, img:p.img, url:p.url, c:CTX_DEALS[k].c };
     });
     return live;
   }catch(e){ return null; }
@@ -4523,17 +4528,23 @@ function statCtxDeal(key){
     statSend(o);
   }catch(e){}
 }
+const CTX_FLAME = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1.6 3.2-.9 4.6-.9 6.8 0 1-.7 1.8-1.7 1.8-1 0-1.8-.9-1.8-2.2C6 11.2 5 13.5 5 15.4 5 18.6 8 21 12 21s7-2.6 7-6c0-3.6-2.6-6.8-7-12Z"/></svg>';
 function ctxDealHTML(t){
   const d = CTX_LIVE[t] || CTX_DEALS[t]; if (!d) return '';
   const won = Math.round(d.price).toLocaleString('ko-KR') + '원';
   const name = ctxEsc(d.name);
+  const img = d.img ? String(d.img) : '';
+  const thumb = /^https:\/\//.test(img)
+    ? `<span class="ctx-thumb"><img src="${ctxEsc(img)}" alt="" width="56" height="56" loading="lazy" decoding="async" onerror="this.parentNode.style.display='none'"></span>`
+    : '';
   return `<a class="ctxdeal" data-ctx-deal="${d.key}" style="--c:${d.c}" href="${d.url}" target="_blank" rel="noopener noreferrer sponsored"`
     + ` aria-label="특가 · 광고 — ${name} ${d.off}% ${won}, 특가 보기">`
-    + `<span class="ctx-name">${name}</span>`
-    + `<span class="ctx-row"><span class="ctx-ad">🔥 특가 · 광고</span>`
+    + thumb
+    + `<span class="ctx-main"><span class="ctx-name">${name}</span>`
+    + `<span class="ctx-row"><span class="ctx-ad">${CTX_FLAME}특가 · 광고</span>`
     + `<span class="ctx-price"><b>${d.off}%</b>${won}</span>`
     + `<span class="ctx-cta">특가 보기 →</span></span>`
-    + `<span class="ctx-note">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</span>`
+    + `<span class="ctx-note">쿠팡 파트너스 활동의 일환으로 일정액의 수수료를 제공받습니다.</span></span>`
     + `</a>`;
 }
 function ctxDealMount(){

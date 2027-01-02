@@ -251,7 +251,7 @@ html.docked .toolbar{top:var(--dock-h,46px)}
 /* ── 버스노선표: 방향 배지 + 접기/펼치기 ───────────────── */
 .xdir{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;color:#fff;
   font-size:11.2px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;box-shadow:0 1px 2px rgba(22,33,28,.12)}
-.xdir em{font-style:normal;font-size:9.8px;font-weight:700;opacity:.92;letter-spacing:0}
+.xdir em{font-style:normal;font-size:10.4px;font-weight:700;opacity:.92;letter-spacing:0}
 .xdir.go{background:linear-gradient(180deg,#127b45,#0c6236)}
 .xdir.back{background:linear-gradient(180deg,#b5560f,#96440b)}
 .xpath{font-size:11.8px;font-weight:700;color:var(--ink);letter-spacing:-.02em;min-width:0;word-break:keep-all;line-height:1.35}
@@ -262,7 +262,7 @@ html.docked .toolbar{top:var(--dock-h,46px)}
   .acc-h > .xpath{grid-area:path}
   .acc-h > .tcnt{grid-area:cnt;justify-self:end}
   .acc-h > .tg{grid-area:tg}
-  .xdir em{font-size:9.4px}
+  .xdir em{font-size:10px}
 }
 .acc-h{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:7px;
   width:100%;margin:0;padding:9px 11px;border:0;border-bottom:1px solid var(--line2);
@@ -348,7 +348,7 @@ html.docked .toolbar{top:var(--dock-h,46px)}
 .brlist .blm a.nv{color:#087a3d}
 .brlist .blm a.kk{color:#7a5c12}
 @media(hover:hover){.brlist .blm a:hover{border-color:#ccd5cd;background:#fafaf6}}
-@media(max-width:420px){.brlist .blm a{font-size:9.8px;padding:0 4px}}
+@media(max-width:420px){.brlist .blm a{font-size:10.2px;padding:0 4px}}
 .brmore{margin-top:7px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink2);
   font:inherit;font-size:11.5px;font-weight:700;letter-spacing:-.02em;cursor:pointer}
 @media(hover:hover){.brmore:hover{border-color:#ccd5cd;background:#fafaf6}}
@@ -517,7 +517,7 @@ body.rm_lock{overflow:hidden}
   color:var(--green-d);font-size:10.4px;font-weight:800;font-variant-numeric:tabular-nums}
 .rm-list li.first .rm-seq,.rm-list li.last .rm-seq{background:var(--green);color:#fff}
 .rm-nm{font-size:12.7px;font-weight:700;line-height:1.4;letter-spacing:-.025em;color:var(--ink);word-break:keep-all}.rm-nm .sy{display:inline-block;margin-left:5px;padding:0 5px;border-radius:999px;background:#e8f2ec;color:#1f6b52;
-  font-size:9.8px;font-weight:750;letter-spacing:-.01em;vertical-align:1.5px}
+  font-size:10.2px;font-weight:750;letter-spacing:-.01em;vertical-align:1.5px}
 .rm-code{font-size:10.6px;color:var(--muted2);font-variant-numeric:tabular-nums;white-space:nowrap}
 .rm-note{margin:10px 0 0;padding:0 15px 14px;background:none;border:0;
   font-size:11.1px;line-height:1.5;color:var(--muted2);word-break:keep-all}
@@ -657,7 +657,7 @@ body.lock{overflow:hidden}
 /* 단계 설명 */
 .loc-cap{margin:6px 0 10px;font-size:12px;line-height:1.5;color:#3c463f;letter-spacing:-.02em;text-align:left;word-break:keep-all}
 .loc-cap b,.loc-cap3 b{display:inline-grid;place-items:center;width:15px;height:15px;margin-right:3px;border-radius:50%;
-  background:#175d45;color:#fff;font-size:9.5px;font-weight:800;font-style:normal;vertical-align:1px}
+  background:#175d45;color:#fff;font-size:10.2px;font-weight:800;font-style:normal;vertical-align:1px}
 .loc-cap em,.loc-cap3 em{font-style:normal;font-weight:800;color:#134e3a;background:#eef6f1;padding:0 2px;border-radius:3px}
 .loc-cap3{margin:0 0 10px;padding:7px 9px;border-radius:9px;background:#f5f8f3;font-size:11.6px;line-height:1.5;
   color:#3c463f;letter-spacing:-.02em;text-align:left;word-break:keep-all}
@@ -832,8 +832,8 @@ footer .fnote{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.6;color:var(
   .toolbar .wrap{padding-top:10px;padding-bottom:9px}
   .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}
   .tab{justify-content:center;gap:3px;padding:7px 2px;font-size:12px;letter-spacing:-.03em;min-width:0}
-  .tab .ic{display:none}
-  .tab .num{font-size:10px;padding:0 4px;min-width:0;background:transparent;color:var(--muted2)}
+  .tab .ic{display:inline-block;width:14px;height:14px;opacity:.78}
+  .tab .num{font-size:10.2px;padding:0 4px;min-width:0;background:transparent;color:var(--muted2)}
   .tab[aria-selected="true"] .num{background:transparent;color:rgba(255,255,255,.8)}
   .tab .lg{display:none}
   .tab .sm{display:inline}
@@ -853,7 +853,7 @@ footer .fnote{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.6;color:var(
 @media(max-width:359px){
   .subrow{gap:5px 4px}
   .subrow button{padding:7px 5px;font-size:11.2px;letter-spacing:-.045em}
-  .subrow button .n{font-size:9.8px}
+  .subrow button .n{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){
   *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
@@ -1011,7 +1011,7 @@ footer .fnote{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.6;color:var(
 button.ndir-nm{display:inline-block;max-width:100%;margin:0;padding:0;border:0;background:none;
   font:inherit;font-size:12.6px;font-weight:800;letter-spacing:-.02em;line-height:1.35;color:var(--ink);
   text-align:left;word-break:keep-all;cursor:pointer}
-button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-align:1px;opacity:.8}
+button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:10.2px;vertical-align:1px;opacity:.8}
 @media(hover:hover){button.ndir-nm:hover{color:var(--green-d)}}
 
 /* ── 정류장 위치 모달 (정류장 이름 클릭) ───────────────────────── */
@@ -1070,7 +1070,7 @@ button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-
   color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;letter-spacing:-.02em;
   box-shadow:0 2px 8px rgba(9,50,35,.42);white-space:nowrap}
 .bbus em{font-style:normal;font-size:10px}
-.bbus .bd{font-style:normal;display:inline-block;font-size:9.5px;line-height:1;margin-left:1px;
+.bbus .bd{font-style:normal;display:inline-block;font-size:10.2px;line-height:1;margin-left:1px;
   color:#c8f5dd;transform-origin:50% 50%;transition:transform .35s ease}
 
 /* ── 제일 하단 '맨 위로' (스크롤 내렸을 때만 은은하게) ──────────── */
@@ -1129,7 +1129,7 @@ body.lock{overflow:hidden}
   .xtab th,.xtab td{white-space:normal;overflow-wrap:anywhere}
   .xtab.ct td,.xtab.ct th{padding:6px 4px;font-size:11.4px}
   .xtab.ct th:nth-child(1),.xtab.ct td:nth-child(1){width:44px}
-  .rtbtn{padding:2px 3px;font-size:9.2px;letter-spacing:-.06em}
+  .rtbtn{padding:2px 3px;font-size:10.2px;letter-spacing:-.06em}
   .bm-sheet{max-height:96vh}
   .bm-map{height:38vh;min-height:200px}
   .bm-side{max-height:48vh}
@@ -1144,7 +1144,7 @@ body.lock{overflow:hidden}
 .fav:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 .fav.sp{width:26px;height:26px;font-size:13px;margin:0 2px 0 auto}
 .badge.opennow{background:#e9f7ee;color:#1c7a45;box-shadow:inset 0 0 0 1px #c7e8d4}
-.badge.opennow em{font-style:normal;font-size:9px;margin-right:3px;vertical-align:1px}
+.badge.opennow em{font-style:normal;font-size:10.4px;margin-right:3px;vertical-align:1px}
 .install{display:inline-flex;align-items:center;gap:6px;margin:0 0 9px;padding:7px 12px;border-radius:999px;
   border:1px solid var(--line);background:#fff;color:var(--ink2);font:inherit;font-size:12.2px;font-weight:700;
   letter-spacing:-.02em;cursor:pointer;box-shadow:var(--sh1)}
@@ -1314,7 +1314,7 @@ body.lock{overflow:hidden}
 }
 @media(max-width:400px){
   .dealdock b{font-size:11px;line-height:1.26}
-  .dealdock .db-cta{font-size:9.9px;padding:1px 6px}
+  .dealdock .db-cta{font-size:10.4px;padding:1px 6px}
 }
 @media(min-width:861px){
   :root{--dock-h:32px}
@@ -1327,20 +1327,14 @@ body.lock{overflow:hidden}
    · 새 탭 열기 동작은 그대로 두고 모양만 키운다.
    · 띠 전체를 2.8초마다 한 번, 밝은 흰 빛줄기가 왼쪽에서 오른쪽으로 선명하게 스쳐 지나간다.
    · '보러가기' 알약은 2.8초마다 따뜻한 광택이 스치고, 2.2초마다 흰 테두리 광채가 또렷하게 번진다.
-   · 움직임을 줄여 달라 한 사용자(prefers-reduced-motion)에게도 이 홍보 띠의 반짝임은 유지한다
-     (화면을 밀거나 확대하지 않는 가벼운 빛 효과). */
+   · 2027-01-02 P3: 반짝임(빛줄기·광택) 제거 — 정적으로 표시한다(prefers-reduced-motion 포함). */
 .dealdock{overflow:hidden}
-.dealdock::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;will-change:transform;
-  background:linear-gradient(104deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.68) 48%,rgba(255,255,255,.32) 56%,rgba(255,255,255,0) 70%);
-  transform:translateX(-130%);animation:dockShine 2.8s ease-in-out infinite}
+.dealdock::after{content:none;display:none;animation:none}
 @keyframes dockShine{0%,15%{transform:translateX(-130%)}70%,100%{transform:translateX(130%)}}
 .dealdock .dl-in{position:relative;z-index:2;padding:9px 14px;gap:8px;min-height:56px}
 .dealdock b{font-size:13.4px;line-height:1.36}
-.dealdock .db-cta{position:relative;overflow:hidden;font-size:11.8px;padding:3px 11px;gap:4px;
-  animation:ctaGlow 2.2s ease-in-out infinite}
-.dealdock .db-cta::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:50%;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,190,120,0) 0%,rgba(255,170,80,.9) 50%,rgba(255,190,120,0) 100%);
-  transform:skewX(-18deg);animation:ctaSheen 2.8s ease-in-out infinite}
+.dealdock .db-cta{position:relative;font-size:11.8px;padding:3px 11px;gap:4px;animation:none}
+.dealdock .db-cta::after{content:none;display:none;animation:none}
 @keyframes ctaSheen{0%,15%{left:-60%}70%,100%{left:120%}}
 .dealdock .db-cta svg{width:11px;height:11px}
 @keyframes ctaGlow{0%,100%{box-shadow:0 1px 5px rgba(90,20,8,.2)}
@@ -1370,11 +1364,9 @@ body.lock{overflow:hidden}
   .dealdock .db-cta{font-size:12.2px;padding:3px 10px}
 }
 @media(prefers-reduced-motion:reduce){
-  /* 홍보 띠의 반짝임은 내용을 밀거나 확대하지 않는 가벼운 빛 효과라 그대로 유지한다
-     (전역 *{animation:none!important} 보다 우선하도록 !important) */
-  .dealdock::after{animation:dockShine 2.8s ease-in-out infinite!important}
-  .dealdock .db-cta{animation:ctaGlow 2.2s ease-in-out infinite!important}
-  .dealdock .db-cta::after{animation:ctaSheen 2.8s ease-in-out infinite!important}
+  /* 2027-01-02 P3: 반짝임 제거 — 감속 설정에서도 정적 */
+  .dealdock::after,.dealdock .db-cta::after{content:none;display:none!important;animation:none!important}
+  .dealdock .db-cta{animation:none!important}
 }
 /* ── 인피드 특가 카드(리틀리) — 기존 .card 모양 그대로, 배지·테두리만 은은하게 ── */
 .card.infeed{border-color:#e9e6da;background:linear-gradient(180deg,#fffdf7 0%,var(--paper) 58%)}
@@ -1412,7 +1404,7 @@ body.lock{overflow:hidden}
 .favwrap{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
 .hupd{font-size:10.1px;line-height:1.2;font-weight:700;letter-spacing:-.02em;
   color:rgba(255,255,255,.9);white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.34)}
-@media(max-width:380px){.hupd{font-size:9.6px}}
+@media(max-width:380px){.hupd{font-size:10.2px}}
 @media(max-width:560px){
   .hero-hubrow{margin-top:11px;gap:7px}
   .favstar{padding:7px 11px 7px 9px;font-size:12.4px}
@@ -1473,7 +1465,7 @@ body.lock{overflow:hidden}
 .hd-card:focus-visible{outline:2px solid #104c86;outline-offset:2px}
 .hd-ph{position:relative;flex:0 0 74px;width:74px;height:74px;border-radius:10px;background:#f8fafc;border:1px solid #f1f5f9;overflow:hidden}
 .hd-ph img{width:100%;height:100%;object-fit:contain;display:block;padding:2px}
-.hd-badge-img{position:absolute;top:4px;left:4px;padding:2px 5px;border-radius:5px;font-size:9.6px;font-weight:800;line-height:1.1;color:#fff;background:rgba(15,23,42,.75)}
+.hd-badge-img{position:absolute;top:4px;left:4px;padding:2px 5px;border-radius:5px;font-size:10.2px;font-weight:800;line-height:1.1;color:#fff;background:rgba(15,23,42,.75)}
 .hd-badge-img.rk{background:#0284c7}
 .hd-badge-img.gb{background:#e11d48}
 .hd-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -1557,11 +1549,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 .dealdock{position:sticky;top:0;left:auto;right:auto;overflow:hidden;
   background:linear-gradient(92deg,#e11d1d 0%,#f4511e 46%,#ff9500 100%);
   box-shadow:0 3px 14px rgba(120,16,0,.34)}
-.dealdock::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;pointer-events:none;
-  background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.32),rgba(255,255,255,0));
-  transform:translateX(-120%);animation:dtSheen 5.6s linear infinite}
-@keyframes dtSheen{0%{transform:translateX(-120%)}60%,100%{transform:translateX(300%)}}
-@media(prefers-reduced-motion:reduce){.dealdock::after{display:none}}
+.dealdock::after{content:none;display:none;animation:none}
 .dealdock .dl-in{position:relative;z-index:1;min-height:41px;padding:5px 12px;display:flex;
   align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap}
 .dealdock .dl-in>b{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
@@ -1733,7 +1721,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 <body>
 
 <a class="dealdock" data-hotdeal-topbar="1" href="https://today-local.com/hotdeal/" target="_blank" rel="noopener noreferrer" aria-label="오늘만 이 가격! 실시간 쿠팡 특가 (새 탭)">
-  <span class="dl-in"><b><span aria-hidden="true">📢</span> <span class="dt-tx">오늘만 이 가격! 실시간 쿠팡 특가</span> <span class="db-cta">구경하기 <span aria-hidden="true">→</span></span></b></span>
+  <span class="dl-in"><b><svg class="dl-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5v3a1 1 0 0 0 1 1h2.2L12 18V6L7.2 9.5H5a1 1 0 0 0-1 1Z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.2 6.7a7.4 7.4 0 0 1 0 10.6"/></svg> <span class="dt-tx">오늘만 이 가격! 실시간 쿠팡 특가</span> <span class="db-cta">구경하기 <span aria-hidden="true">→</span></span></b></span>
 </a>
 
 <header class="hero" id="top">
@@ -1746,7 +1734,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
       <div class="hero-titlerow">
         <h1><span class="mark">거제 생활정보</span></h1>
         <div class="hero-acts">
-          <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true">📲</span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
+          <button class="install hero-install" id="installBtn" type="button" aria-label="홈 화면에 추가"><span class="hi-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6.6" y="2.6" width="10.8" height="18.8" rx="2.4"/><path d="M12 7.4v6.6"/><path d="m9.2 11.3 2.8 2.8 2.8-2.8"/></svg></span><span class="hi-tx">홈 화면 추가</span><span class="hi-st" aria-hidden="true">설치</span></button>
           <button class="hero-share" id="heroShare" type="button" aria-label="공유하기" title="공유하기">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.2" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.8" r="2.6"/><path d="M8.35 10.75 15.65 6.45"/><path d="M8.35 13.25l7.3 4.3"/></svg>
           </button>
@@ -1754,7 +1742,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
       </div>
       <div class="hero-hubrow">
         <a class="hero-hub" id="hubBtn" href="https://today-local.com/gyeongnam/" aria-label="경남 통합생활정보로 이동">
-          <span class="hb-ic" aria-hidden="true">🏠</span><span class="hb-tx">경남 통합생활정보</span><span class="hb-ar" aria-hidden="true">→</span>
+          <span class="hb-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.6 12 4l8 6.6"/><path d="M6.2 9.7V20h11.6V9.7"/><path d="M10 20v-5.3h4V20"/></svg></span><span class="hb-tx">경남 통합생활정보</span><span class="hb-ar" aria-hidden="true">→</span>
         </a>
         <div class="favwrap">
           <div class="favline">
@@ -2029,7 +2017,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 #list .card .cid-row{display:flex;align-items:center;gap:6px;min-width:0}
 #list .card .cid-row h3{flex:0 1 auto;min-width:0}
 #list .card .cid-row .badge{flex:0 0 auto;margin:0;padding:2px 6px;font-size:10.4px;line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
-#list .card .cid-row .badge.opennow em{font-size:8.4px;margin-right:2px;vertical-align:0}
+#list .card .cid-row .badge.opennow em{font-size:10px;margin-right:2px;vertical-align:0}
 /* 분류 칩 · 동 이름 칩 · 거리 칩을 한 줄에 같은 크기로 */
 #list .card .chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:3px;min-width:0}
 #list .card .chiprow .chip{margin-top:0;max-width:100%}
@@ -2073,7 +2061,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 #searchrow .searchbox input{font-size:14px}
 .tabs{margin-top:6px;gap:3px}
 .tab{padding:4px 4px;min-height:30px;font-size:11.8px}
-.tab .num{font-size:9.8px;padding:0 3px}
+.tab .num{font-size:10.2px;padding:0 3px}
 @media(min-width:561px){
   .tabs{gap:4px}
   .tab{padding:6px 6px;min-height:34px;font-size:12.6px}
@@ -2100,7 +2088,7 @@ main{padding-top:9px;padding-bottom:30px}
 #list .card .addr{margin:8px 0 0;font-size:12.4px}
 #list .card .medb{gap:4px;margin-top:7px}
 #list .card .medb .mb{padding:2px 6px;border-radius:7px;font-size:10.4px;line-height:1.3;letter-spacing:-.01em;box-shadow:none}
-#list .card .medb .mb i{font-size:9.6px;font-weight:600;margin-left:2px}
+#list .card .medb .mb i{font-size:10.2px;font-weight:600;margin-left:2px}
 #list .card .badges{margin-top:7px;gap:4px}
 #list .card .badge{padding:2px 6px;font-size:11px}
 #list .card .facts{margin:8px 0 0;padding:8px 0 0;gap:3px}
@@ -2407,38 +2395,53 @@ main{padding-top:9px;padding-bottom:30px}
 })();
 </script>
 <style id="ctxdeal-css">
-/* ── 탭별 맥락형 쿠팡 1줄 네이티브 카드 (2026-12-24 · 전 지역 181곳) ── */
-#list .ctxdeal{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;
+/* ── 탭별 맥락형 쿠팡 카드 (2026-12-24 · 2027-01-02 썸네일 전 지역 확산) ── */
+#list .ctxdeal{grid-column:1/-1;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;min-width:0;
   padding:9px 12px 8px;border:1px solid var(--line);border-left:3px solid var(--c,var(--green));border-radius:13px;
   background:var(--paper);box-shadow:var(--sh1);text-decoration:none;color:var(--ink);line-height:1.3;
   transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease}
 @media(hover:hover){#list .ctxdeal:hover{transform:translateY(-1px);box-shadow:var(--sh2);border-color:#f0d2bd}}
 #list .ctxdeal:active{transform:translateY(0)}
 #list .ctxdeal:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.ctx-name{display:block;min-width:0;font-size:12.8px;font-weight:750;letter-spacing:-.025em;color:var(--ink);line-height:1.45;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctx-thumb{flex:0 0 56px;width:56px;height:56px;border-radius:10px;overflow:hidden;display:block;background:#f3f5f0;
+  box-shadow:inset 0 0 0 1px rgba(22,33,28,.06)}
+.ctx-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ctx-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ctx-name{display:-webkit-box;min-width:0;font-size:12.8px;font-weight:750;letter-spacing:-.025em;color:var(--ink);line-height:1.4;
+  -webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all}
 .ctx-row{display:flex;align-items:center;gap:7px;min-width:0}
 .ctx-ad{flex:0 0 auto;display:inline-flex;align-items:center;padding:1px 6px;border-radius:6px;
   background:linear-gradient(180deg,#fff1e6,#ffe4d2);border:1px solid #f8c7a6;color:#b93c0b;
-  font-size:9.6px;font-weight:850;letter-spacing:-.01em;line-height:1.4;white-space:nowrap}
+  font-size:10.4px;font-weight:850;letter-spacing:-.01em;line-height:1.4;white-space:nowrap}
+.ctx-ad svg{width:11px;height:11px;flex:0 0 auto;margin-right:2px}
 .ctx-price{flex:0 0 auto;display:inline-flex;align-items:baseline;gap:4px;font-size:12.4px;font-weight:800;line-height:1.5;
   letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
 .ctx-price b{font-size:13px;font-weight:850;color:#d5372a}
 .ctx-cta{flex:0 0 auto;margin-left:auto;display:inline-flex;align-items:center;padding:2px 9px;border-radius:999px;
   background:#c2410c;color:#fff;font-size:10.4px;font-weight:850;letter-spacing:-.02em;line-height:1.35;
   white-space:nowrap}
-.ctx-note{display:block;font-size:9.5px;font-weight:500;line-height:1.42;
+.ctx-note{display:block;font-size:10.2px;font-weight:500;line-height:1.42;
   color:var(--muted2);letter-spacing:-.005em;word-break:keep-all}
 @media(max-width:400px){
-  #list .ctxdeal{padding:8px 10px 7px;border-radius:12px}
-  .ctx-row{gap:6px}
+  #list .ctxdeal{padding:8px 10px 7px;border-radius:12px;gap:8px}
+  .ctx-thumb{flex-basis:52px;width:52px;height:52px;border-radius:9px}
+  .ctx-row{gap:5px}
   .ctx-name{font-size:12.4px}
   .ctx-price{font-size:11.8px;gap:3px}
   .ctx-price b{font-size:12.4px}
-  .ctx-cta{font-size:9.8px;padding:2px 7px}
-  .ctx-note{font-size:9.2px}
-  .ctx-ad{font-size:9.2px;padding:1px 5px}
+  .ctx-cta{font-size:10px;padding:2px 7px}
+  .ctx-note{font-size:10px;line-height:1.36}
+  .ctx-ad{font-size:10px;padding:1px 5px}
 }
+/* ── 2027-01-02 P3: 탭·배지 이모지 → 단색 선형 SVG 보조 스타일 ── */
+.dealdock .dl-ic{width:14px;height:14px;flex:0 0 auto;vertical-align:-2px}
+.hero-install .hi-ic{display:inline-flex;align-items:center}
+.hero-install .hi-ic svg{width:13px;height:13px;display:block}
+.hero-hub .hb-ic{display:inline-flex;align-items:center}
+.hero-hub .hb-ic svg{width:13px;height:13px;display:block}
+.top3head .t3em{display:inline-flex;align-items:center;color:#8a5f0c}
+.evfire svg{width:11px;height:11px;flex:0 0 auto}
+.subrow button .lbl .cic{width:10px;height:10px;margin-right:4px;vertical-align:-1px;color:#1a8a4f}
 </style>
 </body>
 </html>
