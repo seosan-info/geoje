@@ -69,6 +69,7 @@ const DEAL_CAT = {
 };
 
 const ICONS = {
+  waste:'<path d="M4.6 7h14.8"/><path d="M9.6 7V4.6h4.8V7"/><path d="M6.4 7l1 12.4a1.6 1.6 0 0 0 1.6 1.5h6a1.6 1.6 0 0 0 1.6-1.5L17.6 7"/><path d="M10 11v5.6"/><path d="M14 11v5.6"/>',
   all:'<rect x="3.2" y="3.2" width="7.2" height="7.2" rx="2.2"/><rect x="13.6" y="3.2" width="7.2" height="7.2" rx="2.2"/><rect x="3.2" y="13.6" width="7.2" height="7.2" rx="2.2"/><rect x="13.6" y="13.6" width="7.2" height="7.2" rx="2.2"/>',
   korean:'<path d="M4 11.2h16a8 8 0 0 1-8 7.6 8 8 0 0 1-8-7.6Z"/><path d="M2.8 11.2h18.4"/><path d="M9.2 7.6c0-1.1.9-1.6.9-2.6"/><path d="M13.4 7.6c0-1.1.9-1.6.9-2.6"/>',
   western:'<path d="M7.2 3.4v6.2a2.4 2.4 0 0 0 4.8 0V3.4"/><path d="M9.6 9.6v11"/><path d="M17.4 3.2c-1.5 1.4-2.2 3.4-2.2 5.4 0 1.4.9 2.4 2.2 2.4v9.6"/>',
@@ -118,9 +119,7 @@ const TIERS = [
           ['종합병원·응급','종합병원·응급'],['병원·요양병원','병원·요양병원'],['보건소·보건지소','보건소·보건지소'],['약국','약국']] },
   { id:'mart',    label:'🛒 마트·편의',    sm:'🛒 마트·편의',   icon:'mart', cat:'mart',
     subs:[['대형마트·슈퍼','대형마트·슈퍼'],['전통시장','전통시장'],['동네마트·식자재','동네마트·식자재'],['편의점','편의점'],['생활·편의','생활·편의']] },
-  { id:'fitness', label:'💪 운동·체육',    sm:'💪 운동·체육',   icon:'fitness', cat:'fit',
-    subs:[['공공체육·수영','공공체육·수영'],['헬스·PT','헬스·PT'],['요가·필라테스','요가·필라테스'],
-          ['골프','골프'],['태권도·무예','태권도·무예'],['당구·볼링','당구·볼링'],['구기·클라이밍|구기·풋살','구기·풋살·클라이밍']] },
+  { id:'waste',   label:'🗑️ 쓰레기·폐기물', sm:'🗑️ 쓰레기·폐기물', icon:'waste', cat:'waste', subs:[] },
   { id:'park',    label:'🛝 놀이터·키즈',  sm:'🛝 놀이터·키즈', icon:'park', cat:'park',
     subs:[['근린공원·놀이터','근린공원·놀이터'],['키즈카페','키즈카페']] },
   { id:'kids',    label:'🚗 나들이',       sm:'🚗 나들이', icon:'kids', cat:'kids',
@@ -135,8 +134,15 @@ const TIERS = [
 ];
 /* ⭐ 즐겨찾기는 3×3 9번째 칸에서 검색창 옆 작은 별 버튼으로 이동(2026-12-09 파일럿).
    탭 목록에는 없지만 state.tier='fav' 화면은 그대로 쓴다. */
+/* 2027-01-02: 상단 탭 '운동·체육'을 빼고 '쓰레기·폐기물'로 교체(확정).
+   운동·체육 데이터·가이드(guide/sports/)는 그대로 보존하고 푸터·쓰레기 탭 링크로 진입한다. */
+const HIDDEN_TIERS = [
+  { id:'fitness', label:'💪 운동·체육',    sm:'💪 운동·체육',   icon:'fitness', cat:'fit',
+      subs:[['공공체육·수영','공공체육·수영'],['헬스·PT','헬스·PT'],['요가·필라테스','요가·필라테스'],
+            ['골프','골프'],['태권도·무예','태권도·무예'],['당구·볼링','당구·볼링'],['구기·클라이밍|구기·풋살','구기·풋살·클라이밍']] },
+];
 const TIER_MAP = {};
-TIERS.forEach(t => TIER_MAP[t.id] = t);
+TIERS.concat(HIDDEN_TIERS).forEach(t => TIER_MAP[t.id] = t);
 
 /* 블록(카드 묶음) 스타일 */
 const META = {
@@ -182,7 +188,8 @@ const BLOCKS = {
   kids:['1h','2h','3h'],
   events:[],
   deal:[],
-  bus:[]
+  bus:[],
+  waste:[]
 };
 
 const isKid = o => o.cat === 'kids';
@@ -411,6 +418,7 @@ function inSub(o, tier, sub){
 }
 function tierCount(tier){
   if (tier === 'bus') return null;
+  if (tier === 'waste') return null;   /* 정적 안내 탭 — 개수 없음 */
   if (tier === 'fav') return favTotal();
   if (tier === 'hotdeal') return null;   /* 실시간 데이터 — 개수는 탭 안에서 센다 */
   if (tier === 'events') return EVENTS.length;
@@ -492,7 +500,7 @@ function chipRow(label, items, act, mod){
 
 function renderSubs(){
   const t = TIER_MAP[state.tier];
-  if (state.tier === 'fav' || state.tier === 'hotdeal'){ el.subs.classList.remove('on'); el.subs.innerHTML = ''; return; }
+  if (state.tier === 'fav' || state.tier === 'hotdeal' || state.tier === 'waste'){ el.subs.classList.remove('on'); el.subs.innerHTML = ''; return; }
   if (state.tier === 'deal'){
     el.subs.classList.add('on');
     const chips = (t.subs || []).filter(([id]) => id === 'all' || id === 'live' || dealSubCount(id) > 0);
@@ -1167,12 +1175,57 @@ if (geobtn) geobtn.addEventListener('click', () => {
 });
 
 
+
+/* ── 🗑️ 쓰레기·폐기물 탭 1차 — 지자체 공식 페이지 확인분만 수록 (2027-01-02) ── */
+const WASTE_INFO = {"city": "거제시", "title": "거제시 쓰레기·폐기물 한눈에", "intro": "거제시 공식 안내에서 확인한 내용만 담았습니다. 동네별 수거일·품목별 수수료는 아래 공식 페이지에서 확인하세요.", "sections": [{"city": "거제시", "bulk": {"tag": "대형폐기물", "title": "대형폐기물 신고·배출 방법", "when": "거제시 대형폐기물 인터넷신고(스티커·납부필증 부착) · 자원순환과 055-639-4835", "steps": ["대상: 가구류, 가전제품 등 종량제봉투에 담기 어려운 대형폐기물", "<b>인터넷 신청</b>: 거제시 대형폐기물 인터넷신고 홈페이지에서 품목별·사이즈별 수수료 확인 → 배출 신청 → 스티커·납부필증을 부착해 배출", "신청 후 처리 절차는 인터넷신고 홈페이지 ‘신청처리절차’ 안내를 따릅니다.", "문의: 거제시 자원순환과(자원재활용팀) 055-639-4835, 4837"], "note": "거제시 공식 홈페이지와 대형폐기물 인터넷신고 사이트가 모두 작업 환경에서 접속 차단되어 상세 절차·수수료표는 직접 확인하지 못했습니다(링크 미검증). 수수료는 인터넷신고 홈페이지 ‘품목별 수수료 안내’에서 확인하세요.", "links": [{"label": "거제시 대형폐기물 인터넷신고", "url": "https://geoje.storyweb.co.kr/"}, {"label": "거제시 대형폐기물 안내", "url": "https://www.geoje.go.kr/index.geoje?menuCd=DOM_000008903003007000"}]}, "cards": [{"tag": "폐가전", "title": "폐가전제품 무상방문수거", "when": "평일 운영 · 1599-0903", "bullets": ["TV·냉장고·세탁기·에어컨 등 대형 폐가전은 <b>무상 방문수거</b>로 처리합니다.", "신청: <b>1599-0903</b> 또는 <a href=\"https://www.15990903.or.kr/\" target=\"_blank\" rel=\"noopener noreferrer\">www.15990903.or.kr</a> (평일 운영 · 주말·공휴일 휴무)"], "note": "소형폐가전은 5개 이상 모이면 1599-0903으로 예약해 무상수거, 5개 미만은 동 주민센터·아파트 단지의 폐가전 수거함에 배출합니다."}], "contacts": [{"name": "거제시 자원순환과 자원재활용팀", "note": "대형폐기물 담당(4837)", "tel": "055-639-4835"}, {"name": "거제시 대표전화", "note": "거제시청", "tel": "055-639-4835"}, {"name": "폐가전 무상방문수거", "note": "24시간 접수 · 평일 운영", "tel": "1599-0903"}], "links": [{"label": "거제시 대형폐기물 인터넷신고", "url": "https://geoje.storyweb.co.kr/"}, {"label": "거제시 대형폐기물 안내", "url": "https://www.geoje.go.kr/index.geoje?menuCd=DOM_000008903003007000"}]}], "sources": [{"label": "거제시 대형폐기물 인터넷신고", "url": "https://geoje.storyweb.co.kr/"}, {"label": "거제시 대형폐기물 안내", "url": "https://www.geoje.go.kr/index.geoje?menuCd=DOM_000008903003007000"}], "unknown": "확인일: 2027-01-02 · 동네별 배출 요일·세부 수수료는 지자체 공식 페이지에서 확인해 주세요"};
+function wstTel(t){ return String(t || '').replace(/[^0-9+]/g, ''); }
+function wstLinkHtml(l){ return `<a class="wst-link ext" href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label}</a>`; }
+function renderWaste(){
+  const w = WASTE_INFO;
+  const multi = w.sections.length > 1;
+  const secs = w.sections.map(s => {
+    const b = s.bulk;
+    const bulk = `<section class="wst-card">`
+      + `<h3 class="wst-sec-t"><span class="wst-tag">${b.tag}</span>${b.title}</h3>`
+      + (b.when ? `<p class="wst-when">${b.when}</p>` : '')
+      + `<ol class="wst-steps">${b.steps.map(x => `<li>${x}</li>`).join('')}</ol>`
+      + (b.note ? `<p class="wst-note">${b.note}</p>` : '')
+      + (b.links && b.links.length ? `<div class="wst-links">${b.links.map(wstLinkHtml).join('')}</div>` : '')
+      + `</section>`;
+    const cards = s.cards.map(c => `<section class="wst-card">`
+      + `<h3 class="wst-sec-t"><span class="wst-tag">${c.tag}</span>${c.title}</h3>`
+      + (c.when ? `<p class="wst-when">${c.when}</p>` : '')
+      + `<ul class="wst-list">${c.bullets.map(x => `<li>${x}</li>`).join('')}</ul>`
+      + (c.note ? `<p class="wst-note">${c.note}</p>` : '')
+      + `</section>`).join('');
+    const contacts = `<section class="wst-card">`
+      + `<h3 class="wst-sec-t"><span class="wst-tag">문의</span>담당 부서 · 전화번호</h3>`
+      + `<ul class="wst-contact">${s.contacts.map(c => `<li><b>${c.name}</b>${c.note ? ' · ' + c.note : ''}${c.tel ? ` <a href="tel:${wstTel(c.tel)}">${c.tel}</a>` : ''}</li>`).join('')}</ul>`
+      + `</section>`;
+    const links = (s.links && s.links.length ? `<section class="wst-card">`
+      + `<h3 class="wst-sec-t"><span class="wst-tag">바로가기</span>공식 쓰레기 배출 안내</h3>`
+      + `<div class="wst-links">${s.links.map(wstLinkHtml).join('')}</div>`
+      + `</section>` : '');
+    return (multi ? `<h3 class="wst-city">${s.city}</h3>` : '') + bulk + cards + contacts + links;
+  }).join('');
+  const src = `<div class="wst-src">`
+    + `<p><b>출처</b> · ${w.sources.map(s => `<a href="${s.url}" target="_blank" rel="noopener noreferrer">${s.label}</a>`).join(' · ')}</p>`
+    + `<p>${w.unknown}</p>`
+    + `<p><a class="wst-sports" href="./guide/sports/">운동·체육 정보 보기 →</a></p>`
+    + `</div>`;
+  el.list.innerHTML = `<div class="wst">`
+    + `<div class="wst-head"><h2>${w.title}</h2><p>${w.intro}</p></div>`
+    + secs + src + `</div>`;
+  el.count.innerHTML = `<span class="where">쓰레기·폐기물</span> <b>${w.city}</b> 공식 안내`;
+}
+
 function render(){
   if (state.tier === 'fav') renderFav();
   else if (state.tier === 'hotdeal') renderHotdeal();
   else if (state.tier === 'bus') renderBus();
   else if (state.tier === 'events') renderEvents();
   else if (state.tier === 'deal') renderDeals();
+  else if (state.tier === 'waste') renderWaste();
   else renderPlaces();
   markDistances();
 }
@@ -1212,9 +1265,9 @@ function selectTier(id){
   const gr = document.querySelector('.georow');
   /* 내 위치 버튼은 히어로에 늘 보이게 둔다 (2026-12-15) */
   if (geoState.on && (id === 'bus' || id === 'events' || id === 'fav')) geoMsg('', false);
-  if (id === 'bus' || id === 'fav'){ state.q = ''; el.q.value = ''; el.searchbox.classList.remove('has-q'); }
-  el.searchbox.style.display = (id === 'bus' || id === 'hotdeal') ? 'none' : '';
-  if (el.searchrow) el.searchrow.classList.toggle('solo', id === 'bus' || id === 'hotdeal');
+  if (id === 'bus' || id === 'fav' || id === 'waste'){ state.q = ''; el.q.value = ''; el.searchbox.classList.remove('has-q'); }
+  el.searchbox.style.display = (id === 'bus' || id === 'hotdeal' || id === 'waste') ? 'none' : '';
+  if (el.searchrow) el.searchrow.classList.toggle('solo', id === 'bus' || id === 'hotdeal' || id === 'waste');
   renderAll();
   scrollListTop();
 }
