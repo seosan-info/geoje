@@ -109,29 +109,29 @@ const ICONS = {
 
 /* 1단 탭 */
 const TIERS = [
-  { id:'clinic',  label:'병의원·약국',  sm:'병의원·약국',   icon:'medical', cat:'clinic', cats:['clinic','pharm'],
+  { id:'clinic',  label:'🏥 병의원·약국',  sm:'🏥 병의원·약국',   icon:'medical', cat:'clinic', cats:['clinic','pharm'],
     subs:[['night','🌙 야간진료'],['holiday','🗓 일·공휴일 진료'],['소아청소년과','소아청소년과'],['내과·가정의학과','내과·가정의학과'],['이비인후과','이비인후과'],
           ['정형외과·외과','정형외과·외과'],['산부인과','산부인과'],
           ['피부과|비뇨의학과','피부과·비뇨기과'],['신경과|신경외과','신경과·신경외과'],
           ['일반의원','일반의원'],['치과','치과'],['한의원·한방','한의원·한방'],
           ['안과|정신건강의학과|재활의학과|성형외과','안과·기타'],
           ['종합병원·응급','종합병원·응급'],['병원·요양병원','병원·요양병원'],['보건소·보건지소','보건소·보건지소'],['약국','약국']] },
-  { id:'mart',    label:'마트·편의',    sm:'마트·편의',   icon:'mart', cat:'mart',
+  { id:'mart',    label:'🛒 마트·편의',    sm:'🛒 마트·편의',   icon:'mart', cat:'mart',
     subs:[['대형마트·슈퍼','대형마트·슈퍼'],['전통시장','전통시장'],['동네마트·식자재','동네마트·식자재'],['편의점','편의점'],['생활·편의','생활·편의']] },
-  { id:'fitness', label:'운동·체육',    sm:'운동·체육',   icon:'fitness', cat:'fit',
+  { id:'fitness', label:'💪 운동·체육',    sm:'💪 운동·체육',   icon:'fitness', cat:'fit',
     subs:[['공공체육·수영','공공체육·수영'],['헬스·PT','헬스·PT'],['요가·필라테스','요가·필라테스'],
           ['골프','골프'],['태권도·무예','태권도·무예'],['당구·볼링','당구·볼링'],['구기·클라이밍|구기·풋살','구기·풋살·클라이밍']] },
-  { id:'park',    label:'놀이터·키즈',  sm:'놀이터·키즈', icon:'park', cat:'park',
+  { id:'park',    label:'🛝 놀이터·키즈',  sm:'🛝 놀이터·키즈', icon:'park', cat:'park',
     subs:[['근린공원·놀이터','근린공원·놀이터'],['키즈카페','키즈카페']] },
-  { id:'kids',    label:'나들이',       sm:'나들이', icon:'kids', cat:'kids',
+  { id:'kids',    label:'🚗 나들이',       sm:'🚗 나들이', icon:'kids', cat:'kids',
     subs:[['1h','1시간 내'],['2h','1~2시간 내'],['3h','2~3시간']] },
-  { id:'events',  label:'축제·공연',    sm:'축제·공연',   icon:'ev', cat:'events', subs:[] },
-  { id:'deal',    label:'내주변할인',   sm:'내주변할인',  icon:'gift', cat:'deal',
+  { id:'events',  label:'🎉 축제·공연',    sm:'🎉 축제·공연',   icon:'ev', cat:'events', subs:[] },
+  { id:'deal',    label:'🎁 내주변할인',   sm:'🎁 내주변할인',  icon:'gift', cat:'deal',
     subs:[['live','🔥 이벤트 중'],['beauty','뷰티·생활'],
           ['cafe','카페·빵·간식'],['chicken','버거·치킨·피자'],['mart','마트']] },
-  { id:'bus',     label:'버스노선표',   sm:'버스노선표',   icon:'bus',
+  { id:'bus',     label:'🚌 버스노선표',   sm:'🚌 버스노선표',   icon:'bus',
     subs:[['city','시내버스'],['inter','시외·고속·공항']] },
-  { id:'hotdeal', label:'무료퀴즈', sm:'무료퀴즈',  icon:'fire', hot:true, subs:[] }
+  { id:'hotdeal', label:'🎁 무료퀴즈', sm:'🎁 무료퀴즈',  icon:'fire', hot:true, subs:[] }
 ];
 /* ⭐ 즐겨찾기는 3×3 9번째 칸에서 검색창 옆 작은 별 버튼으로 이동(2026-12-09 파일럿).
    탭 목록에는 없지만 state.tier='fav' 화면은 그대로 쓴다. */

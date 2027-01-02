@@ -832,7 +832,7 @@ footer .fnote{flex:1 1 100%;margin:0;font-size:11.5px;line-height:1.6;color:var(
   .toolbar .wrap{padding-top:10px;padding-bottom:9px}
   .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:9px}
   .tab{justify-content:center;gap:3px;padding:7px 2px;font-size:12px;letter-spacing:-.03em;min-width:0}
-  .tab .ic{display:inline-block;width:14px;height:14px;opacity:.78}
+  .tab .ic{display:none}
   .tab .num{font-size:10.2px;padding:0 4px;min-width:0;background:transparent;color:var(--muted2)}
   .tab[aria-selected="true"] .num{background:transparent;color:rgba(255,255,255,.8)}
   .tab .lg{display:none}
@@ -2443,5 +2443,44 @@ main{padding-top:9px;padding-bottom:30px}
 .evfire svg{width:11px;height:11px;flex:0 0 auto}
 .subrow button .lbl .cic{width:10px;height:10px;margin-right:4px;vertical-align:-1px;color:#1a8a4f}
 </style>
+<script id="upd-date-js">
+/* 2027-01-02: 하드코딩된 '최종 업데이트 2026. 12. XX' → data/meta.json(없으면 DATA.meta.updated) 실제 갱신일 표시 */
+(function(){
+  var done = '';
+  var RE = /최종\s*업데이트\s*\d{4}\.\s?\d{1,2}\.\s?\d{1,2}\.?/g;
+  function fmt(u){
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(u || '').trim());
+    if (!m) return '';
+    return m[1] + '. ' + ('0' + m[2]).slice(-2) + '. ' + ('0' + m[3]).slice(-2);
+  }
+  function apply(u){
+    var s = fmt(u); if (!s || s === done) return false;
+    var els = document.querySelectorAll('.hupd, .upd, .fupd, footer .fl');
+    var hit = false;
+    for (var i = 0; i < els.length; i++){
+      var w = document.createTreeWalker(els[i], NodeFilter.SHOW_TEXT, null, false), n;
+      while ((n = w.nextNode())){
+        var t = n.nodeValue;
+        if (t.indexOf('최종 업데이트') < 0) continue;
+        var nt = t.replace(RE, function(mm){ return '최종 업데이트 ' + s + (/\.$/.test(mm) ? '.' : ''); });
+        if (nt !== t){ n.nodeValue = nt; hit = true; }
+      }
+    }
+    if (hit) done = s;
+    return hit;
+  }
+  function fromData(){
+    try {
+      if (typeof DATA !== 'undefined' && DATA && DATA.meta && DATA.meta.updated) return apply(DATA.meta.updated);
+    } catch(e){}
+    return false;
+  }
+  if (fromData()) return;
+  try{ fetch('data/core.json', {cache:'no-store'}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ if (j) apply((j.meta && j.meta.updated) || j.updated); }).catch(function(){}); }catch(e){}
+  var n = 0;
+  var t = setInterval(function(){ n++; if (fromData() || n > 40) clearInterval(t); }, 250);
+  window.addEventListener('load', function(){ fromData(); });
+})();
+</script>
 </body>
 </html>
