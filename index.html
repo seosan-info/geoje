@@ -1768,12 +1768,12 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
   </div>
 </header>
 
-<div class="wrap xmasrow">
-  <a class="xmasbar" id="xmasbar" href="./special.html" aria-label="신정 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기">
-    <span class="xb-ico" aria-hidden="true">🎆</span>
+<div class="wrap xmasrow" hidden style="display:none">
+  <a class="xmasbar" id="xmasbar" href="./special.html" aria-label="공휴일 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기">
+    <span class="xb-ico" aria-hidden="true"></span>
     <span class="xb-tx">
-      <b>신정 연휴, 아이랑 실내 나들이</b>
-      <i>1월 1일 문 여는 병원·약국까지 한 번에</i>
+      <b></b>
+      <i></i>
     </span>
     <span class="xb-go">보기 <span aria-hidden="true">→</span></span>
   </a>
@@ -2364,12 +2364,12 @@ main{padding-top:9px;padding-bottom:30px}
 </script>
 <script>
 /* ── 공휴일 연휴 띠배너 노출 제어 (2026-12-30) ─────────────────────────────
-   · 2027년 평일 공휴일 12개 구간(2일 전 ~ 연휴 끝날, KST)에만 보인다.
+   · 2027년 평일 공휴일 11개 구간(2일 전 ~ 연휴 끝날, KST)에만 보인다.
+   · 정적 HTML 은 hidden(display:none) 으로 시작하고, 이 구간일 때만 JS 가 내용을 채워 노출한다.
    · 5/3(월)은 노동절 대체공휴일 우선 매칭. 그 밖의 날은 DOM 에서 뺀다.
    · 미리 보려면 주소 뒤에 ?special=1 */
 (function(){
   var K = [
-    [20261230, 20270101, "🎆", "신정 연휴, 아이랑 실내 나들이", "1월 1일 문 여는 병원·약국까지 한 번에", "신정 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
     [20270204, 20270209, "🧧", "설 연휴, 아이랑 실내 나들이", "설 연휴 문 여는 병원·약국까지 한 번에", "설 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
     [20270227, 20270301, "🇰🇷", "3·1절 연휴, 아이랑 실내 나들이", "3·1절 문 여는 병원·약국까지 한 번에", "3·1절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
     [20270501, 20270503, "🌷", "노동절 연휴, 아이랑 실내 나들이", "대체공휴일 문 여는 병원·약국까지 한 번에", "노동절 연휴 특집 — 아이랑 실내 나들이와 문 여는 병원·약국 보기"],
@@ -2396,6 +2396,8 @@ main{padding-top:9px;padding-bottom:30px}
   var closed = false;
   try { closed = sessionStorage.getItem('xmasbar-off') === String(hbDay(now)); } catch (e) {}
   if (!forced && (!cur || closed)){ if (row && row.parentNode) row.parentNode.removeChild(row); return; }
+  if (row && row.removeAttribute) row.removeAttribute('hidden');
+  if (row && row.style) row.style.display = '';
   var h = cur || hbNext(now);
   var ico = bar.querySelector('.xb-ico'), bt = bar.querySelector('.xb-tx b'), bi = bar.querySelector('.xb-tx i');
   if (ico) ico.textContent = h[2];
