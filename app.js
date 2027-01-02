@@ -27,9 +27,38 @@ const EVENTS = DATA.events.filter(e => !(evEndKey(e) < EV_TODAY));
 const DEALS = DATA.deals.brands;
 const DEAL_AREA = '거제시';   /* 여러 지점 브랜드의 지도 전체 검색 기준 지역 */
 const ALL = PLACES.concat(KIDS, PARKS);
-const MONTHS = DATA.meta.months;
-const MONTH_LABEL = { '2026-12':'12월', '2027-01':'1월', '2027-02':'2월' };
-const MONTH_FULL  = { '2026-12':'2026년 12월', '2027-01':'2027년 1월', '2027-02':'2027년 2월' };
+/* 이번 달(KST) — 월 칩·그룹은 이번 달 이후만 세운다(지난달 칩이 남지 않게) */
+const CUR_YM = (() => {
+  const n = new Date(Date.now() + 9 * 3600e3);
+  return n.getUTCFullYear() + '-' + String(n.getUTCMonth() + 1).padStart(2, '0');
+})();
+const MONTHS = (() => {
+  const set = new Set(((DATA.meta && DATA.meta.months) || []).filter(m => /^\d{4}-\d{2}$/.test(m) && m >= CUR_YM));
+  set.add(CUR_YM);
+  return Array.from(set).sort();
+})();
+/* 'YYYY-MM' -> '12월' · '2026년 12월' — 어떤 달이 내려와도 undefined가 뜨지 않게 계산한다 */
+function ymLabel(ym){
+  const m = /^(\d{4})-(\d{1,2})$/.exec(String(ym == null ? '' : ym));
+  return m ? (parseInt(m[2], 10) + '월') : String(ym == null ? '' : ym);
+}
+function ymFull(ym){
+  const m = /^(\d{4})-(\d{1,2})$/.exec(String(ym == null ? '' : ym));
+  return m ? (m[1] + '년 ' + parseInt(m[2], 10) + '월') : String(ym == null ? '' : ym);
+}
+/* 행사가 걸친 달 — 시작이 이번 달 이전인 장기 전시·행사는 이번 달로 귀속하고, 이미 끝난 행사는 빈 배열 */
+function evMonthsOf(e){
+  const raw = (e.months || []).filter(m => /^\d{4}-\d{2}$/.test(m)).sort();
+  if (!raw.length || raw[raw.length - 1] < CUR_YM) return [];
+  const out = [];
+  raw.forEach(m => {
+    const v = m < CUR_YM ? CUR_YM : m;
+    if (out.indexOf(v) < 0) out.push(v);
+  });
+  return out;
+}
+const MONTH_LABEL = {}; MONTHS.forEach(m => { MONTH_LABEL[m] = ymLabel(m); });
+const MONTH_FULL  = {}; MONTHS.forEach(m => { MONTH_FULL[m] = ymFull(m); });
 
 /* 🎁 내주변할인 업종 색 */
 const DEAL_CAT = {
@@ -390,7 +419,7 @@ function tierCount(tier){
 }
 function subCount(tier, sub){ return ALL.filter(o => inTier(o, tier) && inSub(o, tier, sub)).length; }
 function evMatch(e, m){
-  if (m !== 'all' && !e.months.includes(m)) return false;
+  if (m !== 'all' && evMonthsOf(e).indexOf(m) < 0) return false;
   return true;
 }
 const EV_SUBS = ['축제·행사', '공연', '전시'];
@@ -406,8 +435,8 @@ function evMonthCount(m){ return EVENTS.filter(e => evMatch(e, m) && evSubMatch(
 /* 전체 보기에서 어느 달 묶음에 넣을지 — 지난달에 시작해 이어지는 전시도 빠지지 않도록
    MONTHS 안에서 첫 달을 고르고, 없으면 months[0]을 쓴다. */
 function evAllMonth(e){
-  const ms = (e.months || []).filter(m => MONTHS.indexOf(m) > -1);
-  return ms.length ? ms[0] : ((e.months || [])[0] || '');
+  const ms = evMonthsOf(e);
+  return ms.length ? ms[0] : '';
 }
 /* 마감순 정렬 키 — period(기간) 문자열에서 마지막 날짜를 읽는다. 마감일이 없으면 맨 뒤로. */
 function evEndKey(e){
@@ -624,7 +653,7 @@ function eventCard(e){
   if (e.age) rows.push(`<div><dt>관람</dt><dd>${e.age}</dd></div>`);
   if (e.fee) rows.push(`<div><dt>요금</dt><dd>${e.fee}</dd></div>`);
   if (e.drive_min) rows.push(`<div><dt>차량</dt><dd>약 ${e.drive_min}분</dd></div>`);
-  const monthChip = e.months.map(x => MONTH_LABEL[x]).join('·');
+  const monthChip = evMonthsOf(e).map(x => ymLabel(x)).join('·');
   const linkLabel = (e.kind === 'festival' || e.exh) ? '공식 안내' : '공식 안내·예매';
   return `<article class="card" data-cat="events" data-g="${e.kind}" style="--c:${m.c};--tint:${m.tint}">
     <div class="card-top">
@@ -694,7 +723,8 @@ function renderEvents(){
   order.forEach(mo => {
     const items = EVENTS.filter(e => {
       if (!evSubMatch(e, state.evt)) return false;
-      if (state.evm === 'all' ? evAllMonth(e) !== mo : !e.months.includes(mo)) return false;
+      const ems = evMonthsOf(e);
+      if (state.evm === 'all' ? ems[0] !== mo : ems.indexOf(mo) < 0) return false;
       return !q || evHay(e).includes(q);
     }).sort((a, b) => (a.near ? 1 : 0) - (b.near ? 1 : 0) || evEndKey(a) - evEndKey(b) || String(a.name).localeCompare(String(b.name), 'ko'));
     if (!items.length) return;

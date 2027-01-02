@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import html
 import json
 import re
@@ -1145,11 +1146,12 @@ def build_guide_home(site: Site, tabs: list):
             body.append("\n".join(rows))
         body.append("</ul>")
         body.append(f'<p class="note"><a href="trip/">아이 나들이 {fmt(site.tabs["trip"])}곳 전체 보기 →</a></p>')
-    months = (site.data.get("meta") or {}).get("months") or []
+    cur_ym = _cur_ym()
+    months = live_months((site.data.get("meta") or {}).get("months") or [], cur_ym)
     if months and site.events:
-        cur = [e for e in site.events if months[0] in (e.get("months") or [])]
+        cur = [e for e in site.events if cur_ym in event_months_for(e, cur_ym)]
         if cur:
-            body.append(f"<h2>{esc(month_label(months[0]))} 축제·공연·전시</h2>")
+            body.append(f"<h2>{esc(month_label(cur_ym))} 축제·공연·전시</h2>")
             body.append('<p class="note">이번 달에 열리는 행사 중 일부입니다. 전체 일정은 축제·공연 목록에 있습니다.</p>')
             body.append('<ul class="list">')
             for e in cur[:5]:
@@ -1443,6 +1445,37 @@ MONTH_LABEL = {1: "1월", 2: "2월", 3: "3월", 4: "4월", 5: "5월", 6: "6월",
                7: "7월", 8: "8월", 9: "9월", 10: "10월", 11: "11월", 12: "12월"}
 
 
+def _kst_today():
+    """오늘 날짜(한국시간 KST 기준)."""
+    return (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(hours=9)).date()
+
+
+def _cur_ym() -> str:
+    """이번 달 'YYYY-MM'(KST). 지난달 월 버킷·제목 표기가 남지 않도록 월 계산의 기준으로 쓴다."""
+    return _kst_today().strftime("%Y-%m")
+
+
+def _ym_ok(m) -> bool:
+    return isinstance(m, str) and bool(re.match(r"^\d{4}-\d{2}$", m))
+
+
+def live_months(months, cur_ym: str) -> list:
+    """meta.months 중 이번 달 이전(< cur_ym) 키를 잘라낸다. 남는 달이 없으면 [cur_ym]."""
+    out = sorted({m for m in (months or []) if _ym_ok(m) and m >= cur_ym})
+    return out or [cur_ym]
+
+
+def event_months_for(e: dict, cur_ym: str) -> list:
+    """행사가 걸친 달 — 이전 달에 시작해 아직 진행 중인 행사는 이번 달(cur_ym) 버킷으로 귀속한다."""
+    raw = sorted({m for m in (e.get("months") or []) if _ym_ok(m)})
+    out = []
+    for m in raw:
+        v = cur_ym if m < cur_ym else m
+        if v not in out:
+            out.append(v)
+    return out
+
+
 def month_label(ym: str) -> str:
     m = re.match(r"(\d{4})-(\d{2})", ym or "")
     if not m:
@@ -1453,7 +1486,8 @@ def month_label(ym: str) -> str:
 def build_event_page(site: Site, tabs: list):
     path = "guide/event/"
     items = site.events
-    months = (site.data.get("meta") or {}).get("months") or []
+    cur_ym = _cur_ym()
+    months = live_months((site.data.get("meta") or {}).get("months") or [], cur_ym)
     span = ""
     if months:
         first = month_label(months[0])
@@ -1474,17 +1508,18 @@ def build_event_page(site: Site, tabs: list):
     lead = (f"{site.label}에서 가까운 축제·행사 {n_fest}건, 공연 {n_perf}건, 전시 {n_exh}건입니다. "
             f"월별로 묶어 기간·장소·시간·요금을 적었습니다.")
     body = []
-    order = list(months) if months else []
-    # 기간이 여러 달에 걸친 행사도 한 번만 적는다 — 시작 달(months[0])에 배치해 헤더 건수 = 월별 합
+    order = list(months) if months else [cur_ym]
+    # 기간이 여러 달에 걸친 행사도 한 번만 적는다 — 시작 달(이번 달 이전이면 이번 달) 버킷에 배치해 헤더 건수 = 월별 합
     buckets = {}
     for e in items:
-        ems = sorted(m for m in (e.get("months") or []) if isinstance(m, str) and m)
+        ems = event_months_for(e, cur_ym)
         if not ems:
             continue
         buckets.setdefault(ems[0], []).append(e)
     for m in sorted(buckets):
         if m not in order:
             order.append(m)
+    order.sort()
     seen = set()
     for ym in order:
         arr = buckets.get(ym) or []
@@ -1568,7 +1603,7 @@ def deal_month(site: Site) -> str:
     else:
         months = (site.data.get("meta") or {}).get("months") or []
         if months:
-            ym = months[0]
+            ym = max([m for m in months if _ym_ok(m)] or [_cur_ym()])
     m = re.match(r"(\d{4})[.-](\d{1,2})", ym)
     return f"{m.group(1)}년 {int(m.group(2))}월" if m else ""
 
