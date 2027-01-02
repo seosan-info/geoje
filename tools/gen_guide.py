@@ -2398,6 +2398,153 @@ def build_hub(repo: Path, sites_dir: Path | None = None, dry=False):
 
 
 # ────────────────────────────────────────────────────────── main
+# ── CTR 3차 다듬기(2027-01-02) 시작 — guide/mart·kids·trip 검색 키워드 전면 배치 ──
+#  · mart : 휴무일·영업시간·2·4주 일요일
+#  · kids : 아이랑 실내 나들이·키즈카페
+#  · trip : 실내 나들이·주말 가볼만한곳·키즈카페
+#  수치는 모두 이 사이트의 실제 수록 자료(site.mart·site.park_all·site.kids)에서 센 값만 쓴다.
+def _ctr3_label(site) -> str:
+    L = re.sub(r"\s*심야약국.*$", "", (site.label or "")).strip()
+    L = re.sub(r"\s*생활정보$", "", L).strip()
+    return L or (site.label or "")
+
+
+def _ctr3_mart_text(p) -> str:
+    return " ".join(str(p.get(k) or "") for k in ("hours", "hours_note", "desc", "tags"))
+
+
+def ctr3_meta(site, path, title, desc, lead):
+    parts = [x for x in (path or "").split("/") if x]
+    if len(parts) < 2 or parts[0] != "guide" or parts[1] not in ("mart", "kids", "trip"):
+        return title, desc, lead
+    if len(parts) > 2 and not parts[2].isdigit():
+        return title, desc, lead   # 구·군별 하위 페이지(부산·대구 guide/mart/{gu}/)는 각자 제목 유지
+    key = parts[1]
+    L = _ctr3_label(site)
+    mm = re.search(r"\s*·\s*\d+/\d+부", title or "") or re.search(r"\s*\(\d+/\d+쪽\)", title or "")
+    mark = mm.group(0) if mm else ""
+    if key == "mart":
+        items = list(site.mart)
+        if not items:
+            return title, desc, lead
+        n = len(items)
+        gc = {}
+        for p in items:
+            g = str(p.get("g") or "")
+            gc[g] = gc.get(g, 0) + 1
+        big = gc.get("mart_big", 0)
+        cvs = gc.get("mart_cvs", 0)
+        small = gc.get("mart_small", 0)
+        life = gc.get("mart_life", 0)
+        market = gc.get("mart_market", 0)
+        sun24 = 0
+        for p in items:
+            t = _ctr3_mart_text(p)
+            if "일요일" in t and (("둘째" in t and "넷째" in t) or re.search(r"2\s*[·,]\s*4\s*주", t)):
+                sun24 += 1
+        kind = "대형마트·동네마트·편의점" if big else "동네마트·편의점"
+        title = f"{L} {kind} 휴무일·영업시간 (2·4주 일요일){mark} | {fmt(n)}곳 총정리"
+        cats = []
+        if big:
+            cats.append(f"대형마트·슈퍼 {fmt(big)}곳")
+        if small:
+            cats.append(f"동네마트 {fmt(small)}곳")
+        if cvs:
+            cats.append(f"편의점 {fmt(cvs)}곳")
+        if life:
+            cats.append(f"생활용품점 {fmt(life)}곳")
+        if market:
+            cats.append(f"전통시장 {fmt(market)}곳")
+        cat_txt = ", ".join(cats)
+        if sun24:
+            desc = (f"{L} 마트·편의점 {fmt(n)}곳의 휴무일·영업시간을 한눈에 정리했습니다. "
+                    f"2·4주 일요일(둘째·넷째 일요일) 휴무 안내가 있는 곳 {fmt(sun24)}곳 포함 — "
+                    f"{cat_txt}의 전화·주소까지 확인하세요.")
+        else:
+            desc = (f"{L} 마트·편의점 {fmt(n)}곳의 휴무일·영업시간을 한눈에 정리했습니다. "
+                    f"{cat_txt} 수록 — 2·4주 일요일 휴무 여부까지 방문 전 확인하세요.")
+    elif key == "kids":
+        items = list(site.park_all)
+        if not items:
+            return title, desc, lead
+        n = len(items)
+        gc = {}
+        for p in items:
+            g = str(p.get("g") or "")
+            gc[g] = gc.get(g, 0) + 1
+        n_kids = gc.get("park_kids", 0)
+        n_play = gc.get("park_play", 0)
+        n_season = gc.get("park_season", 0)
+        if n_kids:
+            title = f"{L} 아이랑 실내 나들이·키즈카페 추천 | {fmt(n)}곳 영업시간·위치{mark}"
+            bits = [f"키즈카페·실내놀이터 {fmt(n_kids)}곳"]
+            if n_play:
+                bits.append(f"근린공원·놀이터 {fmt(n_play)}곳")
+            if n_season:
+                bits.append(f"계절 운영 {fmt(n_season)}곳")
+            desc = (f"{L} 아이랑 실내 나들이·키즈카페 추천 {fmt(n)}곳 — " + ", ".join(bits) +
+                    " 등 위치·영업시간·이용 정보를 한 페이지에 정리했습니다.")
+        else:
+            title = f"{L} 아이랑 실내 나들이·공원·놀이터 추천 | {fmt(n)}곳 영업시간·위치{mark}"
+            desc = (f"{L} 근린공원·놀이터 {fmt(n_play)}곳 등 아이랑 갈 만한 곳 {fmt(n)}곳의 위치·운영시간을 정리했습니다. "
+                    f"실내 나들이·키즈카페는 이 사이트에 아직 수록 전입니다.")
+    else:
+        items = list(site.kids)
+        if not items:
+            return title, desc, lead
+        bands = [str(k.get("band") or "") for k in items]
+        if "3h" in bands:
+            rh = 3
+        elif "2h" in bands:
+            rh = 2
+        else:
+            rh = 1
+        n = len(items)
+        indoor = len([k for k in items if k.get("indoor") is True])
+        free = len([k for k in items if "무료" in str(k.get("fee") or "")])
+        title = f"{L} 실내 나들이·주말 가볼만한곳·키즈카페 | {rh}시간 내 {fmt(n)}곳{mark}"
+        d = f"{L} 실내 나들이·주말 가볼만한곳·키즈카페 {fmt(n)}곳 (차로 {rh}시간 안). "
+        bits = []
+        if indoor:
+            bits.append(f"실내 {fmt(indoor)}곳")
+        if free:
+            bits.append(f"무료 {fmt(free)}곳")
+        if bits:
+            d += ", ".join(bits) + " 포함. "
+        btxt = []
+        c1 = len([k for k in items if str(k.get("band")) == "1h"])
+        c2 = len([k for k in items if str(k.get("band")) == "2h"])
+        c3 = len([k for k in items if str(k.get("band")) == "3h"])
+        if c1:
+            btxt.append(f"1시간 이내 {fmt(c1)}곳")
+        if c2:
+            btxt.append(f"1~2시간 {fmt(c2)}곳")
+        if c3:
+            btxt.append(f"2~3시간 {fmt(c3)}곳")
+        if btxt:
+            d += ", ".join(btxt) + "을 권역별로 정리 — 운영시간·휴무일·요금을 확인하세요."
+        desc = d
+    return title, desc, lead
+
+
+def ctr3_twitter(html_text, path, title, desc):
+    parts = [x for x in (path or "").split("/") if x]
+    if len(parts) < 2 or parts[0] != "guide" or parts[1] not in ("mart", "kids", "trip"):
+        return html_text
+    if len(parts) > 2 and not parts[2].isdigit():
+        return html_text
+    if 'name="twitter:title"' in html_text:
+        return html_text
+    add = ('\n<meta name="twitter:title" content="' + esc(title) + '">'
+           '\n<meta name="twitter:description" content="' + esc(desc) + '">')
+    anchor = '<meta name="twitter:card" content="summary">'
+    if anchor in html_text:
+        return html_text.replace(anchor, anchor + add, 1)
+    if "</head>" in html_text:
+        return html_text.replace("</head>", add.lstrip("\n") + "\n</head>", 1)
+    return html_text
+# ── CTR 3차 다듬기 끝 ──
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=None)
@@ -2445,6 +2592,7 @@ def main():
         foot_items.append((f"🏘️ 동·읍·면별 {len(site.dongs)}곳", site.base + "guide/dong/"))
     paths = []
     for path, title, desc, h1, lead, main, ld in built:
+        title, desc, lead = ctr3_meta(site, path, title, desc, lead)
         depth = len([x for x in path.split("/") if x])
         back = "../" * depth
         up = "../" * (depth - 1)
@@ -2456,6 +2604,7 @@ def main():
                 nav_items.append(("🏘️ 동·읍·면별", f"{up}dong/"))
         html_text = render_page(site, path, title, desc, h1, lead, main, ld,
                                 nav_items=nav_items, foot_items=foot_items, back=back)
+        html_text = ctr3_twitter(html_text, path, title, desc)
         write_page(repo, path, html_text, dry=args.dry_run)
         paths.append(path)
         show = path if not path.startswith("guide/dong/") or path == "guide/dong/" else None
